@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24개 진료과 · 크롬 카메라 직결 · 기본확률→보조/2차자료→추가영상제안 시스템 v22</title>
+  <meta name="naver-site-verification" content="6178e38629b36d76718712172de48cea0a012360" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #991b1b;
+      --danger-bg: #fef2f2;
+      --danger-line: #fca5a5;
+      --onco: #6b21a8;
+      --onco-bg: #faf5ff;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --warn-line: #fcd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 16px 20px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.15rem; }
+    header p { margin: 0; font-size: 0.82rem; color: #cbd5e1; }
+    .container {
+      max-width: 1440px;
+      margin: 16px auto 50px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1.1fr 1.05fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 7px;
+    }
+    h3 { margin: 12px 0 6px; font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 720px) {
+      .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.81rem; font-weight: 600; }
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .check-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; margin-bottom: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+    .chip button { border: none; background: none; color: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+    .symptom-box {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+      background: #fcfdff;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button.btn, label.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--line); }
+    .btn-onco { background: #7e22ce; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-analyze-big {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1rem;
+      background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+      color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.28);
+    }
+    .camera-box {
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    /* 크롬 모바일에서 직접 터치 인식을 보장하기 위한 시각적 숨김(display:none 미사용) */
+
+    .direct-file-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .direct-file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.001;
+      cursor: pointer;
+      font-size: 100px;
+    }
+
+    .visually-hidden-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .webcam-stage {
+      margin-top: 10px;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      color: #fff;
+    }
+    .webcam-stage video {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      background: #000;
+    }
+    .preview-wrap {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-wrap img {
+      max-width: 170px;
+      max-height: 130px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      object-fit: cover;
+    }
+    .alert-emergency {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-line);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .alert-onco-escalation {
+      background: var(--onco-bg);
+      border: 2px solid #9333ea;
+      color: #4c1d95;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .alert-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+    /* 최고 후보 암종 기본확률 -> 분석 보조자료 -> 2차 관계자료 -> 추가 영상 제안 통합 카드 */
+    .top-onco-engine {
+      background: #fdf4ff;
+      border: 2px solid #7e22ce;
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(126, 34, 206, 0.14);
+    }
+    .top-onco-engine h3 {
+      margin: 0 0 8px;
+      color: #581c87;
+      font-size: 0.98rem;
+    }
+    .prob-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .prob-summary-grid { grid-template-columns: 1fr; }
+    }
+    .prob-kpi {
+      background: #fff;
+      border: 1px solid #d8b4fe;
+      border-radius: 9px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .prob-kpi .kpi-label { font-size: 0.74rem; color: #6b21a8; font-weight: 700; }
+    .prob-kpi .kpi-val { font-size: 1.25rem; font-weight: 800; color: #4c1d95; margin-top: 2px; }
+    .prob-kpi.final { background: #581c87; color: #fff; border-color: #581c87; }
+    .prob-kpi.final .kpi-label, .prob-kpi.final .kpi-val { color: #fff; }
+    .sub-panel {
+      background: #fff;
+      border: 1px solid #e9d5ff;
+      border-radius: 9px;
+      padding: 11px 12px;
+      margin-top: 10px;
+    }
+    .sub-panel-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #581c87;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .imaging-proposal-box {
+      background: #eff6ff;
+      border: 1.5px solid #2563eb;
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+    .candidate-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .candidate-item:hover { border-color: #93c5fd; background: #f8fbff; }
+    .candidate-item.active { border-color: var(--primary); background: var(--primary-soft); }
+    .candidate-item.onco-highlight { border-left: 5px solid #9333ea; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 5px;
+    }
+    .badge-emerg { background: #fee2e2; color: #991b1b; }
+    .badge-onco { background: #f3e8ff; color: #6b21a8; }
+    .badge-general { background: #dcfce7; color: #166534; }
+    .badge-dept { background: #e2e8f0; color: #334155; }
+    .prob-bar-wrap {
+      margin-top: 8px;
+      background: #f3e8ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .prob-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .prob-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7e22ce, #db2777);
+      border-radius: 999px;
+    }
+    .mono-breakdown {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      background: #f1f5f9;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.77rem; margin-top: 6px; }
+    th, td { border: 1px solid #e2e8f0; padding: 6px 7px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; }
+    tr.hl-primary { background: #eff6ff; font-weight: 600; }
+    tr.hl-selected { background: #fef9c3; font-weight: 700; }
+    .onco-box {
+      border: 1px solid #c084fc;
+      background: #faf5ff;
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-top: 12px;
+      font-size: 0.83rem;
+    }
+    pre.summary-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+  
+    .guide-frame-box {
+      background: #f5f3ff;
+      border: 1.5px solid #7e22ce;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.79rem;
+    }
+    .guide-visual-preview {
+      margin-top: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .guide-reticle {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #c084fc;
+      border-radius: 8px;
+      background: rgba(126, 34, 206, 0.14);
+      color: #f3e8ff;
+      font-weight: 700;
+      font-size: 0.76rem;
+      transition: all 0.2s ease;
+    }
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>24개 진료과 · 크롬 카메라 직결 · 혈액지표 검사지 · 영상판독소견서 · 24개 맥락보정 통합 시스템 (v22)</h1>
+  <p>모든 맥락·증상·촬영 이미지·1차/보조/2차 검사·영상 데이터는 단말 로컬 메모리 내에서만 연산되며 외부 서버로 전송·저장되지 않습니다. (비진단적 상담 준비 안내 도구)</p>
+</header>
+
+<div class="container">
+  <!-- 좌측 입력 패널 -->
+  <div>
+    <section class="card">
+      <h2>1. 환자·검진 맥락 및 24개 진료과 선택</h2>
+      <div class="grid-3">
+        <label class="field">성별
+          <select id="gender">
+            <option value="미지정">미지정</option>
+            <option value="남성">남성</option>
+            <option value="여성">여성</option>
+          </select>
+        </label>
+        <label class="field">연령대
+          <select id="ageGroup">
+            <option value="20~30대">20~30대</option>
+            <option value="소아·청소년">소아·청소년</option>
+            <option value="40~50대">40~50대</option>
+            <option value="60대 이상">60대 이상</option>
+          </select>
+        </label>
+        <label class="field">증상 지속 기간
+          <select id="duration">
+            <option value="급성(3일 이내)">급성(3일 이내)</option>
+            <option value="아급성(1~3주)">아급성(1~3주)</option>
+            <option value="만성(4주 이상)">만성(4주 이상)</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field" style="margin-top:10px;">진료과 선택 (과별 6~7개 주요 증상 연동 / 전체 통합 시 156개 증상 풀)
+        <select id="deptSelect"></select>
+      </label>
+
+      <h3>기저질환·복용약·생활습관·병력 맥락 (24개 정밀 보정 항목 — 위양성 감쇄·위험도 가중·시술 안전 연동)</h3>
+      <div id="contextChecks"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. 동일 증상 풀 기반 주증상·부증상 선택 (<span id="poolCountLabel">전체 증상 풀</span>)</h2>
+      <p class="muted">24개 진료과별 6~7개씩(총 156개) 수록되어 있으며, 주증상(최대 3개)·부증상(최대 3개) 중복 선택은 실시간 배제됩니다.</p>
+
+      <label class="field">증상 검색 필터
+        <input type="text" id="symptomFilter" placeholder="증상 키워드 입력 (예: 흉통, 기침, 결절, 혈변, 황달, 혈뇨, 유방, 고환, 두통)" />
+      </label>
+
+      <h3>선택된 주증상 칩 (단독 해제 가능)</h3>
+      <div class="chips" id="primaryChips"></div>
+      <div class="symptom-box check-grid" id="primaryPool"></div>
+
+      <h3>선택된 부증상</h3>
+      <div class="chips" id="secondaryChips"></div>
+      <div class="symptom-box check-grid" id="secondaryPool"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btnClearPrimary">주증상 단독 해제</button>
+        <button type="button" class="btn btn-outline" id="btnResetAll">전체 초기화</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. [촬영 입력 창구] ① 혈액지표 검사지 & ② 영상판독소견서 입력</h2>
+      <div class="camera-box">
+        <strong>촬영 용도 확정: ① 혈액·종양표지자 검사지(인쇄 수치) 입력 &amp; ② 영상판독소견서(판독 문구·키워드) 입력</strong>
+        <div style="margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:0.78rem;">
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:7px 9px; color:#1e3a8a;">
+            <strong>용도 ① 혈액지표 검사지 촬영</strong><br/>
+            인쇄된 검사결과지의 지표명(CEA, AFP 등)과 숫자를 프레임에 맞춰 찍으면 아래 18개 지표 칸에 자동 입력됩니다.
+          </div>
+          <div style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:8px; padding:7px 9px; color:#581c87;">
+            <strong>용도 ② 영상판독소견서 촬영</strong><br/>
+            CT·MRI·초음파 판독소견서의 결론/소견 문구를 찍거나, 촬영 직후 아래 부위·소견 키워드를 선택해 판독란에 반영합니다.
+          </div>
+        </div>
+        <div class="guide-frame-box" style="margin-top:6px;">
+          <div style="font-weight:700; color:#581c87; margin-bottom:4px;">인쇄 활자(결과지·판독소견서) 촬영 가이드 프레임 — 손글씨는 오인식이 잦으므로 인쇄물 촬영 또는 직접 수치입력을 권장합니다</div>
+          <div class="grid-2" style="gap:6px;">
+            <label class="field" style="font-size:0.75rem;">지정 프레임 사이즈(가로×세로 비율)
+              <select id="guideFramePreset">
+                <option value="wide_pair" selected>[혈액검사지용] 지표·수치 2열형 (CEA · AFP 등 — 가로 68% × 세로 26%)</option>
+                <option value="report_row">[혈액검사지용] 결과표 가로 행형 (표 1~2줄 — 가로 78% × 세로 18%)</option>
+                <option value="imaging_roi">[영상판독소견서용] 판독 결론·소견 문단형 (CT/MRI/초음파 판독문 — 가로 74% × 세로 44%)</option>
+                <option value="compact_box">[단일 항목용] 집중 수치·단어형 (가로 56% × 세로 22%)</option>
+              </select>
+            </label>
+            <label class="field" style="font-size:0.75rem;">프레임 세로 위치
+              <select id="guideFrameY">
+                <option value="0.25">상단 영역 (25%)</option>
+                <option value="0.42" selected>상중단 영역 (42% — 기본)</option>
+                <option value="0.55">하중단 영역 (55%)</option>
+                <option value="0.72">하단 영역 (72%)</option>
+              </select>
+            </label>
+          </div>
+          <div class="guide-visual-preview">
+            <div id="guideReticle" class="guide-reticle" style="width:68%; height:54px;">
+              <span>지정 입력 프레임 (CEA 15 · AFP 15 를 이 안에 맞춰 촬영)</span>
+            </div>
+            <div style="font-size:0.71rem; color:#cbd5e1; margin-top:5px;">실시간 웹캠 및 촬영/업로드 이미지 모두 이 가이드 프레임 규격으로 자동 크롭 후 OCR을 수행합니다.</div>
+          </div>
+        </div>
+        <p class="muted" style="margin:4px 0 8px;">스마트폰 크롬에서는 파란색 <strong>[카메라로 바로 찍기]</strong> 버튼을 직접 터치하면 기기 카메라가 즉시 실행됩니다.</p>
+        <div id="chromeLocalNotice" style="display:none; background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:8px; padding:8px 10px; font-size:0.79rem; margin-bottom:8px;">
+          <strong>안드로이드 크롬 로컬 파일 안내:</strong> <code>content://</code> 또는 <code>file://</code>로 열린 HTML에서는 크롬 보안 정책상 실시간 웹캠(<code>getUserMedia</code>)이 차단됩니다. 아래 <strong>[카메라로 바로 찍기]</strong> 버튼을 누르면 기기 카메라 선택창이 열리며, 만약 반응이 없으면 <strong>[앨범/파일에서 사진 선택]</strong>으로 촬영한 사진을 불러오세요.
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <div class="direct-file-btn btn-primary">
+            <span>검사지·판독서 바로 찍기</span>
+            <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" />
+          </div>
+
+          <div class="direct-file-btn btn-outline">
+            <span>검사지·판독서 사진 선택</span>
+            <input type="file" id="fileInput" accept="image/*" />
+          </div>
+
+          <button type="button" class="btn btn-outline" id="btnOpenWebcam">PC 웹캠 실시간 촬영</button>
+          <button type="button" class="btn btn-secondary" id="btnSimSampleScan">판독지 샘플 입력</button>
+        </div>
+
+        <div class="webcam-stage" id="webcamStage" style="display:none;">
+          <div style="position:relative; display:inline-block; width:100%;">
+            <video id="webcamVideo" autoplay playsinline></video>
+            <div id="liveGuideOverlay" style="position:absolute; left:16%; top:29%; width:68%; height:26%; border:2px dashed #e879f9; border-radius:8px; pointer-events:none; display:flex; align-items:flex-end; justify-content:center; padding-bottom:4px; color:#f5d0fe; font-size:0.72rem; font-weight:700; background:rgba(126,34,206,0.12);">
+              <span>이 영역 안에 수치·소견을 맞춰 캡처</span>
+            </div>
+          </div>
+          <canvas id="webcamCanvas" style="display:none;"></canvas>
+          <div class="btn-row" style="justify-content:center; margin-top:8px;">
+            <button type="button" class="btn btn-onco" id="btnCaptureFrame">사진 찍기 (캡처)</button>
+            <button type="button" class="btn btn-danger" id="btnCloseWebcam">카메라 닫기</button>
+          </div>
+          <div id="webcamError" style="color:#fca5a5; font-size:0.8rem; margin-top:6px;"></div>
+        </div>
+
+        <div class="preview-wrap" id="imagePreviewWrap" style="display:none;">
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <img id="previewImg" alt="로컬 촬영 미리보기" />
+            <canvas id="cropPreviewCanvas" style="max-width:170px; max-height:110px; border-radius:8px; border:1.5px solid #7e22ce; display:none;"></canvas>
+            <span id="cropPreviewLabel" class="muted" style="font-size:0.72rem; display:none;">▲ OCR 인식 영역 미리보기</span>
+          </div>
+          <div style="flex:1; min-width:210px;">
+            <div id="imageMetaInfo" class="muted"></div>
+            <div id="ocrProgressBanner" style="display:none; background:#eff6ff; border:1px solid #93c5fd; color:#1e40af; border-radius:6px; padding:6px 9px; font-size:0.79rem; margin-top:5px; font-weight:600;"></div>
+            <div id="cropControls" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px; margin-top:6px; font-size:0.78rem;">
+              <div style="font-weight:700; margin-bottom:4px;">인식 영역(중앙 크롭 확대) 조절 — 손글씨·작은 글씨 인식률 향상</div>
+              <div class="grid-3" style="gap:6px;">
+                <label class="field" style="font-size:0.75rem;">크롭 범위
+                  <select id="cropZoomSelect">
+                    <option value="1.0">전체 (100%)</option>
+                    <option value="0.7">70% 확대</option>
+                    <option value="0.45" selected>45% 확대</option>
+                    <option value="0.28">28% 초확대</option>
+                  </select>
+                </label>
+                <label class="field" style="font-size:0.75rem;">가로 위치
+                  <select id="cropXSelect">
+                    <option value="0.2" selected>좌측 (20%)</option>
+                    <option value="0.5">중앙 (50%)</option>
+                    <option value="0.8">우측 (80%)</option>
+                  </select>
+                </label>
+                <label class="field" style="font-size:0.75rem;">세로 위치
+                  <select id="cropYSelect">
+                    <option value="0.25">상단 (25%)</option>
+                    <option value="0.42" selected>상중단 (42%)</option>
+                    <option value="0.55">하중단 (55%)</option>
+                    <option value="0.75">하단 (75%)</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field" style="font-size:0.75rem; margin-top:6px;">전처리 필터 (획 끊김 방지)
+                <select id="ocrFilterMode">
+                  <option value="soft" selected>부드러운 명암 보정 (권장)</option>
+                  <option value="gray">원본 그레이스케일만</option>
+                  <option value="hard">강한 흑백 대비</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn-outline" id="btnReRunOcr" style="margin-top:6px; padding:6px 10px; font-size:0.78rem;">선택 영역으로 다시 인식</button>
+            </div>
+            <label class="field" style="margin-top:6px;">촬영·업로드 자료 자동 추출 텍스트 (자동 반영됨 · 필요 시 직접 수정 후 재반영 가능)
+              <textarea id="ocrRecognizedText" rows="3" placeholder="예: CEA 9.4, AFP 32, 흉부 CT 불규칙 경계 결절·종괴"></textarea>
+            </label>
+            <button type="button" class="btn btn-onco" id="btnApplyOcr" style="margin-top:6px;">텍스트 수치·판독란에 반영</button>
+            <div style="margin-top:8px; background:#f5f3ff; border:1px solid #d8b4fe; border-radius:8px; padding:8px;">
+              <div style="font-size:0.76rem; font-weight:700; color:#581c87; margin-bottom:5px;">직접 수치입력(권장) — 주요 지표 빠른 입력 (입력 즉시 아래 18개 칸 및 분석 연동)</div>
+              <div class="grid-4" style="gap:5px;">
+                <input type="number" step="0.1" id="quickCEA" placeholder="CEA 수치" style="padding:5px 7px; font-size:0.8rem;" />
+                <input type="number" step="0.1" id="quickAFP" placeholder="AFP 수치" style="padding:5px 7px; font-size:0.8rem;" />
+                <input type="number" step="0.1" id="quickCA199" placeholder="CA19-9" style="padding:5px 7px; font-size:0.8rem;" />
+                <input type="number" step="0.1" id="quickPSA" placeholder="PSA 수치" style="padding:5px 7px; font-size:0.8rem;" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:10px 12px;">
+          <div style="font-size:0.81rem; font-weight:700; color:#1e3a8a; margin-bottom:6px;">② [영상판독소견서 입력] 판독 부위 · 영상 종류 · 소견 키워드 선택 (촬영 직후 즉시 반영)</div>
+          <div class="grid-2" style="gap:6px; margin-bottom:7px;">
+            <label class="field" style="font-size:0.75rem;">판독 부위 선택
+              <select id="captureRegionSelect">
+                <option value="">부위 미지정 (직접 입력)</option>
+                <option value="흉부·폐">흉부·폐</option>
+                <option value="간·담도·췌장">간·담도·췌장</option>
+                <option value="위·대장·식도">위·대장·식도</option>
+                <option value="유방·액와">유방·액와</option>
+                <option value="갑상선·경부">갑상선·경부</option>
+                <option value="전립선·방광·신장">전립선·방광·신장</option>
+                <option value="난소·자궁·골반">난소·자궁·골반</option>
+                <option value="뇌·척추·근골격">뇌·척추·근골격</option>
+                <option value="피부·연부조직">피부·연부조직</option>
+              </select>
+            </label>
+            <label class="field" style="font-size:0.75rem;">판독소견서 영상 종류
+              <select id="captureModalitySelect">
+                <option value="">영상 종류 선택</option>
+                <option value="CT 판독소견서">CT 판독소견서</option>
+                <option value="MRI 판독소견서">MRI 판독소견서</option>
+                <option value="초음파 판독소견서">초음파 판독소견서</option>
+                <option value="내시경·조직 판독서">내시경·조직 판독서</option>
+                <option value="X-ray·골스캔 판독서">X-ray·골스캔 판독서</option>
+              </select>
+            </label>
+          </div>
+          <div class="check-grid" id="imagingKeywordChips" style="margin-top:0;">
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="결절" /> 결절</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="종괴" /> 종괴</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="불규칙 경계" /> 불규칙 경계</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="침윤" /> 침윤</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="림프절 종대" /> 림프절 종대</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="벽 비후" /> 벽 비후</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="조영증강" /> 조영증강</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="석회화" /> 석회화</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="확장" /> 확장</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="낭종" /> 낭종</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="허혈" /> 허혈</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="염증" /> 염증</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="골용해" /> 골용해</label>
+            <label class="check-pill" style="background:#fff;"><input type="checkbox" data-img-kw="골막반응" /> 골막반응</label>
+          </div>
+          <label class="field" style="margin-top:8px;">1차 영상 판독 소견 (소견서 촬영 추출·키워드 조합·직접 입력 통합란)
+            <textarea id="imagingText" rows="2" placeholder="예: [간·담도·췌장 · CT 판독소견서] 결절, 불규칙 경계"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <h3>① [혈액지표 검사지 입력] 1차 기본 혈액·종양표지자·호르몬 수치 (18개 핵심 지표)</h3>
+      <div class="grid-4">
+        <label class="field">CEA (ng/mL, ~5.0)<input type="number" step="0.1" id="valCEA" placeholder="폐·대장·위" /></label>
+        <label class="field">CA 19-9 (U/mL, ~37)<input type="number" step="0.1" id="valCA199" placeholder="췌장·담도" /></label>
+        <label class="field">AFP (ng/mL, ~10)<input type="number" step="0.1" id="valAFP" placeholder="간·고환" /></label>
+        <label class="field">PIVKA-II (mAU/mL, ~40)<input type="number" step="0.1" id="valPIVKA" placeholder="간세포암" /></label>
+
+        <label class="field">CA 15-3 (U/mL, ~30)<input type="number" step="0.1" id="valCA153" placeholder="유방" /></label>
+        <label class="field">CA 125 (U/mL, ~35)<input type="number" step="0.1" id="valCA125" placeholder="난소·골반" /></label>
+        <label class="field">HE4 (pmol/L, ~70/140)<input type="number" step="0.1" id="valHE4" placeholder="난소·내막" /></label>
+        <label class="field">SCC 항원 (ng/mL, ~1.5)<input type="number" step="0.1" id="valSCC" placeholder="자궁경부·식도" /></label>
+
+        <label class="field">PSA (ng/mL, ~4.0)<input type="number" step="0.1" id="valPSA" placeholder="전립선" /></label>
+        <label class="field">CYFRA 21-1 (ng/mL, ~3.3)<input type="number" step="0.1" id="valCYFRA" placeholder="비소세포폐암" /></label>
+        <label class="field">NSE (ng/mL, ~16.3)<input type="number" step="0.1" id="valNSE" placeholder="소세포폐암" /></label>
+        <label class="field">Calcitonin (pg/mL, ~10)<input type="number" step="0.1" id="valCalc" placeholder="갑상선수질암" /></label>
+
+        <label class="field">Beta-2 MG (mg/L, ~2.4)<input type="number" step="0.1" id="valB2MG" placeholder="림프종·골수종" /></label>
+        <label class="field">LDH (IU/L, ~250)<input type="number" step="1" id="valLDH" placeholder="림프종·고환·흑색종" /></label>
+        <label class="field">Beta-hCG (mIU/mL, ~5)<input type="number" step="0.1" id="valHCG" placeholder="고환·융모성종양" /></label>
+        <label class="field">메타네프린 (배수, ~1.0)<input type="number" step="0.1" id="valMeta" placeholder="부신·갈색세포종" /></label>
+
+        <label class="field">Hb 혈색소 (g/dL, 12~17)<input type="number" step="0.1" id="valHb" placeholder="위장관·혈액암" /></label>
+        <label class="field">AST/ALT (IU/L, ~40)<input type="number" step="1" id="valAST" placeholder="간·담도 기능" /></label>
+      </div>
+
+
+
+      <div style="margin-top:16px; padding-top:12px; border-top:2px solid #e2e8f0;">
+        <button type="button" class="btn btn-analyze-big" id="btnAnalyze">최종 분석 실행 (맥락 · 증상 · 촬영/검사 · 영상 통합 연산)</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 우측 출력 패널 -->
+  <div>
+    <div id="statusBanner"></div>
+
+    <!-- 최고 후보 암종의 기본 확률(%) -> 분석 보조 자료 입력 -> 2차 관계 자료 입력 -> 추가 영상 분석 제안 -->
+    <div id="topOncoEngineWrap"></div>
+
+    <section class="card">
+      <h2>4. 전체 다분과 후보군 및 확률적 기여도(%) · 평문 수식 점수</h2>
+      <p class="muted">1순위 후보 암종의 기본 확률(%)에 분석 보조 자료와 2차 관계 자료가 반영되어 최종 정합 기여도(%)와 순위가 실시간 갱신됩니다.</p>
+      <div id="candidateList" class="muted">좌측에서 맥락·증상·검사/영상을 입력한 뒤 하단의 [최종 분석 실행]을 눌러주세요.</div>
+    </section>
+
+    <section class="card">
+      <h2>5. 선택 후보 상세 연동 및 악성 종양(암종) 후속 정밀·치료 준비 로드맵</h2>
+      <div id="detailPanel" class="muted">후보 항목을 클릭하면 상세 정보가 표시됩니다.</div>
+      <div id="oncologyRoadmap"></div>
+    </section>
+
+    <section class="card">
+      <h2>6. 다수 암종 기본자료 · 검사 지표 참고치 및 비암성 특이성 주의 테이블</h2>
+      <div id="markerTableWrap"></div>
+    </section>
+
+    <section class="card">
+      <h2>7. 진료·검진 상담용 구조화 요약</h2>
+      <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
+        <button type="button" class="btn btn-primary" id="btnCopySummary">상담용 요약 클립보드 복사</button>
+      </div>
+      <pre class="summary-box" id="summaryOutput">최종 분석 실행 후 상담용 구조화 요약이 이곳에 표시됩니다.</pre>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  // 1. 24개 진료과별 6~7개씩(총 156개) 확장 증상 풀
+  const DEPT_SYMPTOM_MAP = {
+    "1. 내과-소화기": [
+      "상복부 통증·속쓰림", "황달·진한 소변", "배변 습관 변화·혈변",
+      "연하곤란·구토", "흑색변·원인 미상 빈혈", "조기 포만감·복부 팽만", "회색변·지방변"
+    ],
+    "2. 내과-호흡기·알레르기": [
+      "만성 기침·객혈", "호흡곤란(운동 시 악화)", "천명음(쌕쌕거림)",
+      "가래 증가·발열", "흉막성 가슴 통증", "반복되는 동일 부위 폐렴", "곤봉지·만성 저산소감"
+    ],
+    "3. 내과-순환기(심장)": [
+      "가슴 압박감·흉통", "방사통(좌측 어깨·턱)", "두근거림·맥박 불규칙",
+      "하지 부종·기좌호흡", "실신·어지럼 동반 흉통", "운동 시 급격한 피로·숨참"
+    ],
+    "4. 내과-내분비대사": [
+      "원인 미상 체중 변화", "다음·다뇨·극심한 피로", "갑상선 부위 부종·손떨림",
+      "더위/추위 과민", "안구 돌출·목 압박감", "발한 과다·맥박 상승"
+    ],
+    "5. 내과-신장": [
+      "거품뇨·혈뇨", "전신·안면 부종", "소변량 급감",
+      "야간뇨·고혈압 악화", "요독증성 구역·가려움", "측복부 둔통·신기능 저하"
+    ],
+    "6. 내과-혈액종양": [
+      "의도치 않은 체중 감소", "야간 발한·미열 지속", "원인 불명 멍·출혈 경향",
+      "전신 림프절 비대(통증 없음)", "뼈 통증·병적 골절 의심", "극심한 피로·창백(범혈구감소)", "비장·간 비대 복부 팽만"
+    ],
+    "7. 내과-감염·류마티스": [
+      "조조강직·다발 관절통", "원인 불명 고열·오한", "광과민성 발진·구강궤양",
+      "근육통·전신 쇠약", "레이노 현상(손가락 창백·청색증)", "안구·구강 심한 건조감"
+    ],
+    "8. 가정의학과": [
+      "만성 피로·수면장애", "건강검진 경계 수치 상담", "식욕부진·체력 저하",
+      "복합 비특이 전신 불편감", "금연·비만·대사증후군 관리", "암 가족력 맞춤형 정밀검진 상담"
+    ],
+    "9. 외과(위장관·간담췌·유방갑상선)": [
+      "유방 멍울·유두 분비물", "유방 피부 함몰·겨드랑이 멍울", "목 앞쪽 결절·삼킴 이물감",
+      "우상복부 종괴감·압통", "항문 출혈·탈항·서혜부 팽륜", "복벽·피하 단단한 종괴 촉지"
+    ],
+    "10. 흉부외과": [
+      "흉벽 국소 통증·종괴", "기흉 의심 갑작스러운 흉통", "다한증(손·발·겨드랑이)",
+      "하지정맥 돌출·무거움", "종격동 압박감·상대정맥 증후군 의심", "늑골·흉골 부위 압통 종괴"
+    ],
+    "11. 신경외과": [
+      "갑작스러운 극심한 두통", "경추·요추 디스크 방사통", "보행 장애·균형 상실",
+      "팔·다리 감각 저하 및 근력 약화", "아침에 심해지는 두통·구토", "척추 야간통·하지 마비 진행"
+    ],
+    "12. 신경과": [
+      "갑작스러운 편측 마비·언어장애", "어지럼증·이석증 의심", "손떨림·서동증",
+      "반복성 편두통·일시 의식소실", "시야 결손·복시 동반 신경증상", "손발 끝 저림·말초신경병증"
+    ],
+    "13. 정형외과": [
+      "무릎·고관절 통증 및 부종", "어깨 회전근개 통증·운동 제한", "급성 요통·염좌",
+      "손목·발목 저림 및 관절 변형", "야간에 악화되는 국소 골통증", "사지·관절 주위 단단한 종괴"
+    ],
+    "14. 재활의학과": [
+      "뇌졸중·수술 후 근력 재활", "만성 거북목·근막통증", "연하 재활·보행 교정",
+      "스포츠 손상 기능 회복", "암 치료 후 림프부종 관리", "척추 측만·자세 불균형 통증"
+    ],
+    "15. 마취통증의학과": [
+      "대상포진 후 신경통", "난치성 만성 척추·관절 통증", "암성 통증 조절 상담",
+      "삼차신경통·복합부위통증", "수술 후 만성 신경병증성 통증", "근막통증증후군·두통"
+    ],
+    "16. 피부과": [
+      "피부 결절·색소 경계 변화", "점 크기 급증·출혈·궤양화", "급성 두드러기·가려움",
+      "진물·수포성 피부병변", "손발톱 검은 세로줄·변색", "만성 습진·건선 악화"
+    ],
+    "17. 피부미용·성형·탈모": [
+      "모발 가늘어짐·탈모", "피부 탄력 저하·주름", "기미·색소침착·홍조",
+      "흉터·켈로이드·윤곽 상담", "모공·여드름 흉터 개선", "안검하수·눈밑 지방 상담"
+    ],
+    "18. 이비인후과": [
+      "쉰 목소리 2주 이상 지속", "코막힘·일측성 비출혈·후각 저하", "이명·일측성 난청·귀 통증",
+      "편도 비대·코골이·수면무호흡", "목 옆쪽(경부) 2주 이상 멍울", "인두 이물감·삼킴 시 귀 방사통"
+    ],
+    "19. 안과": [
+      "급격한 시력 저하·광시증", "비문증(날파리증)·시야 결손", "안구 건조·충혈·이물감",
+      "복시·안압 상승 통증", "안구 돌출·눈꺼풀 종괴", "백내장·황반변성 시야 왜곡"
+    ],
+    "20. 비뇨의학과": [
+      "배뇨곤란·잔뇨감", "무통성 혈뇨", "옆구리 극심한 산통(결석 의심)",
+      "음낭 부종·고환 무통성 종괴", "야간 빈뇨·요실금", "골반·회음부 불편감 및 PSA 상승"
+    ],
+    "21. 산부인과": [
+      "골반통·비정상 질출혈", "폐경 후 질출혈", "하복부 팽만·난소 혹 의심",
+      "생리통 악화·생리불순", "성교 후 출혈·질 분비물 이상", "복수 의심 급격한 복부 둘레 증가"
+    ],
+    "22. 소아청소년과": [
+      "소아 고열·발진", "성장 부진·성조숙증 상담", "소아 구토·설사·복통",
+      "소아 만성 기침·아토피", "소아 원인 불명 멍·창백·림프절 비대", "소아 두통·시력/보행 변화"
+    ],
+    "23. 정신건강의학과": [
+      "우울감·무기력 지속", "불안·공황 발작(심계항진)", "불면증·수면리듬 붕괴",
+      "기억력 저하·집중력 장애", "중증질환 진단 후 스트레스·불안", "식욕·체중 급변 동반 정서 저하"
+    ],
+    "24. 치과·구강악안면외과": [
+      "치통·잇몸 출혈 및 부종", "턱관절 통증·개구 장애", "구강 내 2주 이상 안 낫는 궤양·백반",
+      "사랑니 통증·임플란트 상담", "혀·볼 점막 단단한 덩어리·출혈", "원인 불명 치아 흔들림·턱 감각 이상"
+    ]
+  };
+
+  const DEPARTMENTS = ["전체 24개 진료과 통합", ...Object.keys(DEPT_SYMPTOM_MAP)];
+  const ALL_SYMPTOMS = Array.from(new Set(Object.values(DEPT_SYMPTOM_MAP).flat()));
+
+  const CONTEXT_GROUPS = [
+    {
+      title: "① 기저질환·장기 병력 (위양성 감쇄 및 고위험 가중)",
+      items: [
+        { id: "htn_dm", label: "고혈압·당뇨병·이상지질혈증" },
+        { id: "chronic_hepatitis", label: "만성 간염(B/C형)·간경변·지방간" },
+        { id: "ckd_renal", label: "만성 콩팥병·신기능 저하(eGFR 저하)" },
+        { id: "biliary_pancreas", label: "담석증·담관염·만성 췌장염 병력" },
+        { id: "menstruation_gyn", label: "생리 기간·자궁내막증·근종·골반염" },
+        { id: "bph_ejac", label: "전립선비대증·전립선염·최근 사정/자전거" },
+        { id: "ibd_gastritis", label: "위축성 위염·장상피화생·염증성장질환" },
+        { id: "autoimmune_skin", label: "광범위 건선·습진·자가면역질환" }
+      ]
+    },
+    {
+      title: "② 복용약·시술·검사 전 안전 주의 (지표 간섭 및 출혈/조영제 주의)",
+      items: [
+        { id: "anticoag", label: "항혈소판·항응고제(아스피린·와파린·DOAC)" },
+        { id: "steroid_immuno", label: "스테로이드·면역억제제·생물학적제제" },
+        { id: "hormone_med", label: "여성호르몬제·피임약·타목시펜" },
+        { id: "biotin_supp", label: "고용량 비오틴·한약·건강기능식품" },
+        { id: "nsaid_nephro", label: "소염진통제(NSAIDs) 장기 복용" },
+        { id: "contrast_allergy", label: "조영제 과민반응·천식·중증 알레르기" },
+        { id: "osteoporosis_med", label: "골다공증 주사/약물(비스포스포네이트·데노수맙)" },
+        { id: "pregnancy_risk", label: "가임기·임신 가능성·수유 중" }
+      ]
+    },
+    {
+      title: "③ 생활습관·직업/환경 노출·암 병력/가족력",
+      items: [
+        { id: "smoker", label: "현재 흡연 또는 20갑년 이상 과거 흡연" },
+        { id: "heavy_alcohol", label: "잦은 음주·고위험 음주 습관" },
+        { id: "obesity_sedentary", label: "비만(BMI ≥25)·급격한 의도치 않은 체중감소" },
+        { id: "occupation_env", label: "석면·분진·유기용제·방사선·자외선 과다 노출" },
+        { id: "family_risk", label: "직계 가족력(암·심뇌혈관·유전성 종양)" },
+        { id: "personal_cancer_hx", label: "과거 암 진단·수술·항암/방사선 치료 이력" },
+        { id: "hpv_ebv_hbv", label: "고위험 HPV·헬리코박터·EBV 감염 이력" },
+        { id: "recent_vigorous", label: "채혈 직전 격렬한 운동·근육 손상·용혈 의심" }
+      ]
+    }
+  ];
+  const CONTEXT_OPTIONS = CONTEXT_GROUPS.flatMap((g) => g.items);
+
+  const EMERGENCY_SYMPTOMS = new Set([
+    "가슴 압박감·흉통", "방사통(좌측 어깨·턱)", "갑작스러운 편측 마비·언어장애",
+    "갑작스러운 극심한 두통", "급격한 시력 저하·광시증", "기흉 의심 갑작스러운 흉통",
+    "옆구리 극심한 산통(결석 의심)", "실신·어지럼 동반 흉통"
+  ]);
+
+  const ONCO_SUSPICION_KEYWORDS = [
+    "종괴", "침윤", "불규칙 경계", "림프절 종대", "벽 비후", "확장",
+    "결절", "골용해", "골막반응", "조영증강"
+  ];
+
+  // 2. 암종별 [분석 보조 자료(정량 수치)] + [2차 관계 자료(임상·영상·병리 세부)] + [추가 영상 분석 제안]
+  const ONCO_ENRICHMENT_PROTOCOL = {
+    onco_liver_pancreas_biliary: {
+      title: "간세포암 · 췌장암 · 담도암 감별",
+      auxInputs: [
+        { key: "aux_pivka", label: "보조 혈액: PIVKA-II (mAU/mL, >40 시 간암 특이도 상승)", type: "number", step: "0.1", threshold: 40, boostPct: 12, boostScore: 10 },
+        { key: "aux_tbili", label: "보조 생화학: 총빌리루빈 (mg/dL, >2.0 시 담도 폐쇄 정합)", type: "number", step: "0.1", threshold: 2.0, boostPct: 9, boostScore: 8 },
+        { key: "aux_afpl3", label: "보조 분획: AFP-L3 분획 (%, >10% 시 악성 간결절 정합)", type: "number", step: "0.1", threshold: 10, boostPct: 10, boostScore: 9 }
+      ],
+      secondaryRelations: [
+        { key: "rel_hpb_washout", label: "2차 영상관계: 조영 CT/MRI 동맥기 조영증강 + 지연기 씻김(Washout) 현상", boostPct: 16, boostScore: 14 },
+        { key: "rel_hpb_doubleduct", label: "2차 담췌관계: 주췌관·총담관 동시 확장 (Double duct sign)", boostPct: 15, boostScore: 13 },
+        { key: "rel_hpb_cirrhosis", label: "2차 병력관계: B형·C형 간염 바이러스 활동성 또는 간경변 결절 동반", boostPct: 8, boostScore: 7 }
+      ],
+      imagingProposals: {
+        base: "1) 간·췌담도 역동적 4중시기 조영증강 복부 CT (동맥기·문맥기·지연기 프로토콜) 및 MRCP(자기공명담췌관조영술)",
+        high: "2) 간세포 특이 조영제(Primovist) 역동적 간 MRI + 내시경초음파 유도 세침흡인생검(EUS-FNA) + 전신 병기(Staging) 흉부 CT·PET-CT"
+      }
+    },
+    onco_lung: {
+      title: "폐암 (비소세포폐암 / 소세포폐암) 감별",
+      auxInputs: [
+        { key: "aux_cyfra", label: "보조 표지자: CYFRA 21-1 (ng/mL, >3.3 시 비소세포폐암 정합)", type: "number", step: "0.1", threshold: 3.3, boostPct: 11, boostScore: 9 },
+        { key: "aux_nse", label: "보조 표지자: NSE (ng/mL, >16.3 시 소세포폐암 정합)", type: "number", step: "0.1", threshold: 16.3, boostPct: 11, boostScore: 9 },
+        { key: "aux_packyr", label: "보조 노출력: 누적 흡연력 (갑년, ≥20갑년 시 고위험)", type: "number", step: "1", threshold: 20, boostPct: 8, boostScore: 7 }
+      ],
+      secondaryRelations: [
+        { key: "rel_lung_spiculation", label: "2차 형태관계: CT상 침상(Spiculation) 경계 또는 고형 성분 증가 결절", boostPct: 15, boostScore: 13 },
+        { key: "rel_lung_mediastinal", label: "2차 림프관계: 동측 폐문부 또는 종격동 림프절 종대 (단경 ≥10mm)", boostPct: 14, boostScore: 12 },
+        { key: "rel_lung_recur", label: "2차 경과관계: 항생제 치료 후에도 동일 폐엽에 반복되는 폐렴·무기폐", boostPct: 9, boostScore: 8 }
+      ],
+      imagingProposals: {
+        base: "1) 조영증강 흉부 및 상복부(간·부신 포함) 정밀 CT (3mm 이하 얇은 절편 재구성)",
+        high: "2) 전신 FDG PET-CT (종격동·원격 전이 병기 설정) + 뇌 조영 MRI + 기관지내시경(EBUS-TBNA) 또는 CT 유도 경피적 폐생검"
+      }
+    },
+    onco_gi_stomach_colon: {
+      title: "위암 · 대장직장암 · 식도암 감별",
+      auxInputs: [
+        { key: "aux_ferritin", label: "보조 빈혈지표: 혈청 페리틴 (ng/mL, <20 저하 시 만성 잠혈 실혈 정합)", type: "number", step: "1", threshold: 20, inverse: true, boostPct: 11, boostScore: 9 },
+        { key: "aux_fit", label: "보조 대변지표: 분변잠혈(FIT) 정량치 (ng/mL, >100 시 장관 출혈 정합)", type: "number", step: "1", threshold: 100, boostPct: 12, boostScore: 10 }
+      ],
+      secondaryRelations: [
+        { key: "rel_gi_ulcer", label: "2차 내시경관계: 불규칙 제방형 변연 궤양 또는 관강 협착성 종괴", boostPct: 16, boostScore: 14 },
+        { key: "rel_gi_wall", label: "2차 단층관계: CT상 비대칭 국소 위장관 벽 비후 및 주위 지방층 침윤", boostPct: 14, boostScore: 12 }
+      ],
+      imagingProposals: {
+        base: "1) 확대·색소 위·대장 내시경 및 다중 부위 조직생검(병리·HER2·MSI 검사)",
+        high: "2) 흉부·복부·골반 조영증강 CT + 내시경초음파(EUS, 위·직장 벽 침윤 깊이 평가) + 필요 시 전신 PET-CT"
+      }
+    },
+    onco_breast: {
+      title: "유방암 감별",
+      auxInputs: [
+        { key: "aux_ca153_2", label: "보조 표지자: CA 15-3 추적 수치 (U/mL, >30)", type: "number", step: "0.1", threshold: 30, boostPct: 9, boostScore: 8 },
+        { key: "aux_nodule_mm", label: "보조 계측: 초음파/촬영 종괴 장경 (mm, ≥15mm)", type: "number", step: "1", threshold: 15, boostPct: 10, boostScore: 8 }
+      ],
+      secondaryRelations: [
+        { key: "rel_br_birads", label: "2차 판독관계: 유방 영상 BI-RADS 4B/4C/5 등급 또는 군집성 미세석회화", boostPct: 18, boostScore: 16 },
+        { key: "rel_br_axilla", label: "2차 림프관계: 액와(겨드랑이) 림프절 피질 비후(>3mm) 또는 피부 함몰", boostPct: 14, boostScore: 12 }
+      ],
+      imagingProposals: {
+        base: "1) 디지털 유방촬영술(압박·확대 촬영) + 고해상도 양측 유방·액와 초음파 및 중심바늘생검(Core needle biopsy)",
+        high: "2) 역동적 조영증강 유방 MRI (다발성·반대측 병변 평가) + 흉부/복부 CT 및 전신 뼈스캔(Bone scan)"
+      }
+    },
+    onco_gyn_ovary_uterus: {
+      title: "난소암 · 자궁내막암 · 자궁경부암 감별",
+      auxInputs: [
+        { key: "aux_he4_2", label: "보조 표지자: HE4 (pmol/L, 폐경전 >70 / 폐경후 >140)", type: "number", step: "0.1", threshold: 70, boostPct: 13, boostScore: 11 },
+        { key: "aux_endo_mm", label: "보조 계측: 폐경 후 자궁내막 두께 (mm, >5mm)", type: "number", step: "0.1", threshold: 5, boostPct: 12, boostScore: 10 }
+      ],
+      secondaryRelations: [
+        { key: "rel_gyn_solid", label: "2차 초음파관계: 난소 종괴 내 고형부(Solid)·유두상 돌기·다격벽 및 복수 동반", boostPct: 16, boostScore: 14 },
+        { key: "rel_gyn_hpv", label: "2차 바이러스관계: 고위험군 HPV(16/18형 등) 양성 또는 비정형 선세포 소견", boostPct: 12, boostScore: 10 }
+      ],
+      imagingProposals: {
+        base: "1) 질식·복부 색도플러 골반 초음파(IOTA 기준 평가) 및 자궁내막/자궁경부 조직생검",
+        high: "2) 역동적 조영 골반 MRI (자궁근층·골반 림프절 침범 평가) + 흉부·복부 조영 CT 및 전신 PET-CT"
+      }
+    },
+    onco_prostate_uro: {
+      title: "전립선암 · 방광암 · 신장암 감별",
+      auxInputs: [
+        { key: "aux_free_psa", label: "보조 비율: 유리형 PSA 비율 (% Free PSA, <15% 시 악성 정합 상승)", type: "number", step: "0.1", threshold: 15, inverse: true, boostPct: 14, boostScore: 12 },
+        { key: "aux_psad", label: "보조 밀도: PSA 밀도 PSAD (ng/mL/cc, >0.15 시 고위험)", type: "number", step: "0.01", threshold: 0.15, boostPct: 12, boostScore: 10 }
+      ],
+      secondaryRelations: [
+        { key: "rel_uro_pirads", label: "2차 영상관계: 전립선 MRI PI-RADS 4~5점 병변 확인", boostPct: 16, boostScore: 14 },
+        { key: "rel_uro_cyto", label: "2차 요로관계: 고등급 요세포검사 이상 또는 방광경 유두상/무경성 종괴", boostPct: 16, boostScore: 14 },
+        { key: "rel_uro_renal", label: "2차 신장관계: 조영 CT상 조영증강 신장 고형 종괴 또는 정맥 혈전 침범", boostPct: 15, boostScore: 13 }
+      ],
+      imagingProposals: {
+        base: "1) 다중매개변수 전립선 MRI(mpMRI) 또는 CT 요로조영술(CT Urography) + 방광경 검사",
+        high: "2) MRI-초음파 융합 표적 전립선 조직생검 + 전신 골스캔(Bone scan) 및 복부·골반 병기 CT"
+      }
+    },
+    onco_testicular_germcell: {
+      title: "고환암 · 생식세포종양 감별",
+      auxInputs: [
+        { key: "aux_hcg_2", label: "보조 표지자: Beta-hCG 정량치 (mIU/mL, >5)", type: "number", step: "0.1", threshold: 5, boostPct: 14, boostScore: 12 },
+        { key: "aux_ldh_2", label: "보조 표지자: LDH 수치 (IU/L, >250)", type: "number", step: "1", threshold: 250, boostPct: 10, boostScore: 8 }
+      ],
+      secondaryRelations: [
+        { key: "rel_test_us", label: "2차 초음파관계: 음낭 고주파 초음파상 고환 내 저에코 고형 종괴 및 혈류 증가", boostPct: 18, boostScore: 16 },
+        { key: "rel_test_rpln", label: "2차 림프관계: 후복막 대동맥 주위 림프절 종대 의심", boostPct: 14, boostScore: 12 }
+      ],
+      imagingProposals: {
+        base: "1) 음낭 고주파 색도플러 초음파 + 혈청 종양표지자 3종(AFP·Beta-hCG·LDH) 동시 추적",
+        high: "2) 흉부·복부·골반 조영증강 CT (후복막 림프절 및 폐 전이 병기 판정 — 경음낭 생검 금기)"
+      }
+    },
+    onco_thyroid_headneck: {
+      title: "갑상선암 · 두경부암(후두·구강) 감별",
+      auxInputs: [
+        { key: "aux_calc_2", label: "보조 표지자: Calcitonin 수치 (pg/mL, >10 시 수질암 특이)", type: "number", step: "0.1", threshold: 10, boostPct: 14, boostScore: 12 },
+        { key: "aux_nod_size", label: "보조 계측: 갑상선/경부 결절 크기 (mm, ≥10mm)", type: "number", step: "1", threshold: 10, boostPct: 9, boostScore: 8 }
+      ],
+      secondaryRelations: [
+        { key: "rel_hn_ktirads", label: "2차 초음파관계: 갑상선 K-TIRADS 5등급(미세석회화+저에코+불규칙 경계)", boostPct: 17, boostScore: 15 },
+        { key: "rel_hn_scope", label: "2차 내시경관계: 후두내시경 성대 고정·종괴 또는 구강 비정형 백반·궤양", boostPct: 16, boostScore: 14 }
+      ],
+      imagingProposals: {
+        base: "1) 고해상도 갑상선·경부 전 구획 초음파 + 초음파 유도 미세침흡인세포검사(FNA) 및 BRAF 변이 검사",
+        high: "2) 경부·흉부 조영증강 CT (측경부 림프절 및 기관·식도 침범 평가) + 필요 시 전신 PET-CT"
+      }
+    },
+    onco_hematologic_lymphoma: {
+      title: "악성 림프종 · 다발골수종 · 백혈병 감별",
+      auxInputs: [
+        { key: "aux_b2mg_2", label: "보조 표지자: Beta-2 Microglobulin (mg/L, >2.4)", type: "number", step: "0.1", threshold: 2.4, boostPct: 13, boostScore: 11 },
+        { key: "aux_ca", label: "보조 전해질: 혈청 칼슘 (mg/dL, >10.5 시 골수종 CRAB 정합)", type: "number", step: "0.1", threshold: 10.5, boostPct: 12, boostScore: 10 }
+      ],
+      secondaryRelations: [
+        { key: "rel_hem_bsym", label: "2차 전신관계: B 증상(38도 이상 원인불명 발열·야간 발한·체중 10% 감소)", boostPct: 15, boostScore: 13 },
+        { key: "rel_hem_smear", label: "2차 혈액관계: 말초혈액도말 미성숙 세포(모세포) 또는 혈청 M-단백 검출", boostPct: 18, boostScore: 16 }
+      ],
+      imagingProposals: {
+        base: "1) 경부·액와·서혜부 초음파 및 림프절 절제생검(Excisional biopsy) + 골수 흡인 및 생검",
+        high: "2) 전신 FDG PET-CT (Ann Arbor 병기 설정) + 전신 저선량 CT 또는 척추·골반 MRI(골수종 골병변 평가)"
+      }
+    },
+    onco_melanoma_sarcoma: {
+      title: "악성 흑색종 · 골육종 · 연부조직육종 감별",
+      auxInputs: [
+        { key: "aux_alp", label: "보조 효소: 혈청 ALP (IU/L, >120 시 골육종/골전이 정합)", type: "number", step: "1", threshold: 120, boostPct: 11, boostScore: 9 },
+        { key: "aux_mass_cm", label: "보조 계측: 연부조직 종괴 최대 직경 (cm, ≥5.0cm)", type: "number", step: "0.1", threshold: 5.0, boostPct: 13, boostScore: 11 }
+      ],
+      secondaryRelations: [
+        { key: "rel_ms_abcde", label: "2차 피부관계: ABCDE 3개 이상 충족 또는 더모스코피 비정형 망상·청백색 베일", boostPct: 17, boostScore: 15 },
+        { key: "rel_ms_bone", label: "2차 골격관계: X-ray/MRI 골피질 파괴·골막반응(Codman 삼각 등)", boostPct: 17, boostScore: 15 }
+      ],
+      imagingProposals: {
+        base: "1) 디지털 더모스코피 정밀 분석(피부) 또는 사지 단순 X-ray 및 연부조직 초음파",
+        high: "2) 병변 부위 조영증강 MRI (신경·혈관 침범 범위 평가) + 흉부 조영 CT·전신 PET-CT·골스캔"
+      }
+    },
+    onco_brain_adrenal: {
+      title: "뇌종양(원발·전이) · 부신종양(갈색세포종) 감별",
+      auxInputs: [
+        { key: "aux_meta_2", label: "보조 호르몬: 혈장/소변 메타네프린 배수 (>1.0배 시 갈색세포종 정합)", type: "number", step: "0.1", threshold: 1.0, boostPct: 15, boostScore: 13 }
+      ],
+      secondaryRelations: [
+        { key: "rel_ba_mri", label: "2차 뇌영상관계: 조영 뇌 MRI상 주변 부종 동반 고리모양/불균질 조영증강 종괴", boostPct: 18, boostScore: 16 },
+        { key: "rel_ba_washout", label: "2차 부신관계: 부신 역동적 CT 조영제 씻김 지연(절대 씻김률 <60%)", boostPct: 16, boostScore: 14 }
+      ],
+      imagingProposals: {
+        base: "1) 역동적 조영증강 뇌 MRI(확산·관류·분광 포함) 또는 부신 프로토콜 역동적 CT",
+        high: "2) 전신 FDG PET-CT (전이성 뇌종양 원발 병소 탐색) 또는 I-123 MIBG / Ga-68 DOTATATE 기능 영상"
+      }
+    }
+  };
+
+
+  // 24개 진료과별 세부질환 10개씩(총 240개) 구조화 데이터베이스
+  const DEPT_DISEASE_SPECS = {
+    "1. 내과-소화기": [
+      { name: "위염·역류성 식도염·소화성 궤양", p: ["상복부 통증·속쓰림", "연하곤란·구토"], s: ["조기 포만감·복부 팽만"], img: ["염증"], mk: ["Hb"], em: false, onco: false, dev: "1차: 상부위장관 내시경·헬리코박터 검사 / 정밀: 필요 시 조직생검", prep: "8시간 금식, 항혈전제 사전 확인", rx: "위산분비억제제(PPI/P-CAB)·위점막보호제" },
+      { name: "과민성장증후군·기능성 소화불량", p: ["조기 포만감·복부 팽만", "배변 습관 변화·혈변"], s: ["상복부 통증·속쓰림"], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 대장내시경·분변잠혈(경고증상 배제)", prep: "경고증상(체중감소·혈변·빈혈) 여부 우선 감별", rx: "진경제·장운동조절제·유산균" },
+      { name: "염증성 장질환(궤양성 대장염·크론병)", p: ["배변 습관 변화·혈변", "상복부 통증·속쓰림"], s: ["조기 포만감·복부 팽만"], img: ["벽 비후", "염증"], mk: ["Hb"], em: false, onco: false, dev: "1차: 대장내시경·분변 칼프로텍틴 / 정밀: 소장 조영 CT/MRI", prep: "장정결 및 내시경 전 금식", rx: "5-ASA·면역조절제·생물학적제제" },
+      { name: "급·만성 간염 및 지방간염", p: ["황달·진한 소변", "조기 포만감·복부 팽만"], s: ["상복부 통증·속쓰림"], img: ["염증"], mk: ["AST_ALT", "AFP"], em: false, onco: false, dev: "1차: 간기능·바이러스 표지자·복부 초음파 / 정밀: 간섬유화스캔", prep: "복부 초음파 전 6시간 금식", rx: "항바이러스제·간장용제·대사관리" },
+      { name: "간경변증 및 문맥압 항진 합병증", p: ["황달·진한 소변", "조기 포만감·복부 팽만", "흑색변·원인 미상 빈혈"], s: [], img: ["결절", "확장"], mk: ["AST_ALT", "AFP", "Hb"], em: false, onco: false, dev: "1차: 복부 초음파·상부위장관 내시경(식도정맥류) / 정밀: 역동적 복부 CT", prep: "6개월 주기 간세포암 감시(초음파+AFP) 병행", rx: "비선택적 베타차단제·이뇨제·항바이러스제" },
+      { name: "담석증·급성 담낭염·담관염", p: ["상복부 통증·속쓰림", "황달·진한 소변"], s: ["연하곤란·구토"], img: ["확장", "벽 비후", "석회화"], mk: ["AST_ALT", "CA19_9"], em: true, onco: false, dev: "1차: 복부 초음파 / 정밀: 복부 조영 CT·MRCP·ERCP", prep: "담관염 의심(발열+황달+복통) 시 응급 감압 고려", rx: "항생제·진경제·내시경적 담석제거술" },
+      { name: "급·만성 췌장염", p: ["상복부 통증·속쓰림", "회색변·지방변"], s: ["연하곤란·구토"], img: ["석회화", "확장", "낭종"], mk: ["CA19_9", "AST_ALT"], em: false, onco: false, dev: "1차: 아밀라아제·리파아제·복부 CT / 정밀: MRCP·내시경초음파(EUS)", prep: "금주 및 금식 유지", rx: "수액·통증조절·췌장효소보충제" },
+      { name: "[암종 감별] 위암·식도암 정밀 감별군", p: ["흑색변·원인 미상 빈혈", "연하곤란·구토", "상복부 통증·속쓰림"], s: ["조기 포만감·복부 팽만"], img: ["종괴", "벽 비후", "림프절 종대", "침윤"], mk: ["CEA", "CA19_9", "SCC", "Hb"], em: false, onco: true, cancer: "위암 · 식도암", dev: "1차: 위내시경·조직생검 / 정밀: 흉부·복부 조영 CT·EUS·PET-CT", prep: "8시간 금식, 항혈전제 중단 상담", rx: "내시경 점막하박리술(ESD)·위절제술·항암/표적/면역치료" },
+      { name: "[암종 감별] 대장직장암 정밀 감별군", p: ["배변 습관 변화·혈변", "흑색변·원인 미상 빈혈"], s: ["조기 포만감·복부 팽만"], img: ["종괴", "벽 비후", "림프절 종대"], mk: ["CEA", "CA19_9", "Hb"], em: false, onco: true, cancer: "대장직장암", dev: "1차: 대장내시경·조직생검 / 정밀: 흉부·복부·골반 CT·직장 MRI·PET-CT", prep: "장정결제 복용 및 금식, 생검 전 항혈전제 확인", rx: "내시경 절제·대장절제술·항암/표적/방사선 다학제 치료" },
+      { name: "[암종 감별] 췌장암·담도암 소화기 감별군", p: ["황달·진한 소변", "회색변·지방변", "상복부 통증·속쓰림"], s: [], img: ["종괴", "확장", "침윤"], mk: ["CA19_9", "CEA", "AST_ALT"], em: false, onco: true, cancer: "췌장암 · 담도암", dev: "1차: 역동적 조영 복부 CT·MRCP / 정밀: EUS-FNA·PET-CT", prep: "6시간 이상 금식, 조영제 신기능 평가", rx: "담도 배액술·췌십이지장절제술·항암·방사선 치료" }
+    ],
+    "2. 내과-호흡기·알레르기": [
+      { name: "급성 기관지염·상기도 감염", p: ["만성 기침·객혈", "가래 증가·발열"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 흉부 X-ray·청진", prep: "3주 이상 기침 지속 시 흉부 CT 권고", rx: "진해거담제·해열진통제" },
+      { name: "기관지 천식·알레르기성 기도염", p: ["천명음(쌕쌕거림)", "호흡곤란(운동 시 악화)", "만성 기침·객혈"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 폐기능검사·기관지유발검사·알레르기 피부/혈액검사", prep: "검사 전 기관지확장제 흡입 중단 시간 확인", rx: "흡입 스테로이드(ICS)·기관지확장제(LABA/SABA)" },
+      { name: "만성폐쇄성폐질환(COPD)·폐기종", p: ["호흡곤란(운동 시 악화)", "가래 증가·발열", "곤봉지·만성 저산소감"], s: ["천명음(쌕쌕거림)"], img: [], mk: [], em: false, onco: false, dev: "1차: 폐활량측정법·흉부 X-ray / 정밀: 흉부 HRCT·동맥혈가스분석", prep: "금연 필수, 폐렴구균·인플루엔자 백신 확인", rx: "지속성 기관지확장제(LAMA/LABA)" },
+      { name: "세균성·바이러스성 폐렴", p: ["가래 증가·발열", "흉막성 가슴 통증", "호흡곤란(운동 시 악화)"], s: ["반복되는 동일 부위 폐렴"], img: ["침윤", "염증"], mk: ["LDH"], em: false, onco: false, dev: "1차: 흉부 X-ray·객담배양 / 정밀: 흉부 CT(동일 부위 반복 시 기관지내시경)", prep: "동일 부위 반복 폐렴 시 폐쇄성 종괴 배제 필요", rx: "항생제·항바이러스제·수액치료" },
+      { name: "기관지확장증·비결핵 항산균(NTM) 폐질환", p: ["만성 기침·객혈", "가래 증가·발열"], s: ["호흡곤란(운동 시 악화)"], img: ["확장", "결절"], mk: [], em: false, onco: false, dev: "1차: 고해상도 흉부 CT(HRCT)·객담 항산균 도말/배양", prep: "아침 첫 객담 채취 권장", rx: "기도청결요법·항생제·NTM 복합치료" },
+      { name: "간질성 폐질환·특발성 폐섬유증", p: ["호흡곤란(운동 시 악화)", "곤봉지·만성 저산소감", "만성 기침·객혈"], s: [], img: ["침윤"], mk: ["LDH"], em: false, onco: false, dev: "1차: 흉부 HRCT·폐확산능(DLCO) 검사 / 정밀: 기관지폐포세척술", prep: "조영제 없이 고해상도 흉부 CT 촬영", rx: "항섬유화제·면역조절제·산소요법" },
+      { name: "폐색전증·급성 호흡부전 주의군", p: ["호흡곤란(운동 시 악화)", "흉막성 가슴 통증"], s: ["만성 기침·객혈"], img: ["허혈"], mk: ["LDH"], em: true, onco: false, dev: "1차: D-dimer·심전도·흉부 CT 혈관조영술(CTPA)", prep: "갑작스러운 호흡곤란·흉통 시 즉시 응급실 내원", rx: "항응고제·혈전용해제" },
+      { name: "흉막염·흉수(삼출성/여출성) 감별군", p: ["흉막성 가슴 통증", "호흡곤란(운동 시 악화)"], s: ["가래 증가·발열"], img: ["염증"], mk: ["LDH", "CEA"], em: false, onco: false, dev: "1차: 흉부 X-ray·흉부 초음파·흉수천자(세포병리·ADA)", prep: "흉수천자 전 항혈전제 복용 여부 확인", rx: "원인별 항결핵제·항생제·흉관배액" },
+      { name: "[암종 감별] 비소세포폐암(선암·편평상피암) 정밀 감별군", p: ["만성 기침·객혈", "반복되는 동일 부위 폐렴", "호흡곤란(운동 시 악화)"], s: ["흉막성 가슴 통증"], img: ["결절", "종괴", "불규칙 경계", "림프절 종대"], mk: ["CEA", "CYFRA", "SCC"], em: false, onco: true, cancer: "비소세포폐암", dev: "1차: 조영 흉부 CT / 정밀: PET-CT·뇌 MRI·EBUS-TBNA/경피적 폐생검", prep: "조영 CT 금식 및 신기능 확인, 조직생검 전 항혈전제 상담", rx: "폐엽절제술·표적치료(EGFR/ALK 등)·면역항암·방사선 치료" },
+      { name: "[암종 감별] 소세포폐암·종격동 종양 감별군", p: ["만성 기침·객혈", "호흡곤란(운동 시 악화)", "곤봉지·만성 저산소감"], s: ["흉막성 가슴 통증"], img: ["종괴", "림프절 종대", "침윤"], mk: ["NSE", "CEA"], em: false, onco: true, cancer: "소세포폐암", dev: "1차: 조영 흉부·상복부 CT / 정밀: 전신 PET-CT·뇌 MRI·기관지내시경 생검", prep: "전해질(저나트륨혈증 등 부종양증후군) 및 뇌 전이 선별 동시 확인", rx: "항암화학요법·면역항암·흉부 방사선 치료" }
+    ],
+    "3. 내과-순환기(심장)": [
+      { name: "안정형·불안정형 협심증", p: ["가슴 압박감·흉통", "방사통(좌측 어깨·턱)"], s: ["운동 시 급격한 피로·숨참"], img: ["허혈", "석회화"], mk: ["AST_ALT"], em: true, onco: false, dev: "1차: 12유도 심전도·운동부하검사 / 정밀: 관상동맥 CT 혈관조영술", prep: "휴식 시에도 흉통이 악화되면 즉시 응급실 방문", rx: "항혈소판제·니트로글리세린·베타차단제·스타틴" },
+      { name: "급성 심근경색증(STEMI/NSTEMI) 응급군", p: ["가슴 압박감·흉통", "방사통(좌측 어깨·턱)", "실신·어지럼 동반 흉통"], s: [], img: ["허혈"], mk: ["LDH", "AST_ALT"], em: true, onco: false, dev: "1차: 심전도·트로포닌(Troponin I/T) / 정밀: 응급 관상동맥조영술(PCI)", prep: "골든타임 내 119 응급 이송 최우선", rx: "응급 관상동맥 중재술·이중항혈소판요법" },
+      { name: "울혈성 심부전(박출률 저하/보존)", p: ["하지 부종·기좌호흡", "운동 시 급격한 피로·숨참"], s: ["가슴 압박감·흉통"], img: [], mk: [], em: false, onco: false, dev: "1차: 심장초음파·NT-proBNP·흉부 X-ray", prep: "체중·수분·염분 섭취량 일일 기록 권장", rx: "ARNI/ACEi·베타차단제·SGLT2억제제·이뇨제" },
+      { name: "심방세동·발작성 상심실성 빈맥", p: ["두근거림·맥박 불규칙", "실신·어지럼 동반 흉통"], s: ["운동 시 급격한 피로·숨참"], img: [], mk: [], em: false, onco: false, dev: "1차: 12유도 심전도·24시간 홀터 모니터링·심장초음파", prep: "증상 발생 시점의 맥박수·지속시간 메모 지참", rx: "항응고제(DOAC)·항부정맥제·전극도자절제술" },
+      { name: "서맥성 부정맥·방실차단·실신 감별군", p: ["실신·어지럼 동반 흉통", "두근거림·맥박 불규칙"], s: ["운동 시 급격한 피로·숨참"], img: [], mk: [], em: true, onco: false, dev: "1차: 심전도·홀터 검사·기립경사검사 / 정밀: 전기생리학검사", prep: "실신 동반 시 운전 자제 및 신속 전문의 평가", rx: "인공심박동기 삽입 검토·원인 약물 조정" },
+      { name: "본태성·이차성 고혈압 및 표적장기 손상", p: ["가슴 압박감·흉통", "두근거림·맥박 불규칙"], s: ["하지 부종·기좌호흡"], img: [], mk: ["AST_ALT"], em: false, onco: false, dev: "1차: 24시간 활동혈압·심전도·심초음파·신장/안저검사", prep: "아침·저녁 가정혈압 1주일 기록지 지참", rx: "ARB/CCB/이뇨제·생활습관 교정" },
+      { name: "심장판막질환(대동맥판 협착·승모판 역류)", p: ["운동 시 급격한 피로·숨참", "실신·어지럼 동반 흉통", "하지 부종·기좌호흡"], s: [], img: ["석회화"], mk: [], em: false, onco: false, dev: "1차: 경흉부 심장초음파 / 정밀: 경식도 심초음파·심도자술", prep: "치과 시술 전 심내막염 예방 항생제 필요 여부 문의", rx: "약물조절·경피적 판막치환술(TAVI)·판막수술" },
+      { name: "급성 심낭염·심근염", p: ["가슴 압박감·흉통", "두근거림·맥박 불규칙"], s: ["운동 시 급격한 피로·숨참"], img: ["염증"], mk: ["LDH", "AST_ALT"], em: false, onco: false, dev: "1차: 심전도·심장초음파·심근효소·CRP / 정밀: 심장 MRI", prep: "최근 바이러스 감염 이력 및 자세에 따른 흉통 변화 확인", rx: "소염진통제·콜히친·안정치료" },
+      { name: "대동맥류·대동맥 박리 고위험 경고군", p: ["가슴 압박감·흉통", "방사통(좌측 어깨·턱)", "실신·어지럼 동반 흉통"], s: [], img: ["확장"], mk: [], em: true, onco: false, dev: "1차: 흉복부 조영 CT 혈관조영술·경식도 심초음파", prep: "등이나 배로 찢어지는 듯한 극심한 통증 시 즉시 응급실 이송", rx: "응급 혈압강하·대동맥 인조혈관 치환술/스텐트" },
+      { name: "심장 종양(점액종)·심낭 전이 감별군", p: ["하지 부종·기좌호흡", "실신·어지럼 동반 흉통", "운동 시 급격한 피로·숨참"], s: [], img: ["종괴"], mk: ["LDH"], em: false, onco: true, cancer: "심장 점액종 · 악성 심낭침범", dev: "1차: 경흉부·경식도 심장초음파 / 정밀: 심장 조영 MRI·흉부 CT", prep: "자세 변화에 따른 실신·호흡곤란 및 원발암 병력 확인", rx: "흉부외과 종양 절제술·심낭천자 및 다학제 치료" }
+    ],
+    "4. 내과-내분비대사": [
+      { name: "제2형 당뇨병 및 당뇨병성 합병증", p: ["다음·다뇨·극심한 피로", "원인 미상 체중 변화"], s: [], img: [], mk: ["AST_ALT"], em: false, onco: false, dev: "1차: 공복혈당·당화혈색소(HbA1c)·소변 미세알부민·안저검사", prep: "8시간 이상 공복 채혈", rx: "메트포르민·SGLT2억제제·GLP-1수용체작용제·인슐린" },
+      { name: "갑상선기능항진증(그레이브스병 등)", p: ["갑상선 부위 부종·손떨림", "발한 과다·맥박 상승", "원인 미상 체중 변화"], s: ["안구 돌출·목 압박감"], img: [], mk: [], em: false, onco: false, dev: "1차: TSH·Free T4·TSH수용체항체·갑상선 초음파", prep: "비오틴(영양제) 복용 시 검사 수일 전 중단 상담", rx: "항갑상선제(메티마졸 등)·베타차단제·방사성요오드" },
+      { name: "갑상선기능저하증(하시모토 갑상선염)", p: ["더위/추위 과민", "원인 미상 체중 변화", "다음·다뇨·극심한 피로"], s: ["갑상선 부위 부종·손떨림"], img: [], mk: [], em: false, onco: false, dev: "1차: TSH·Free T4·항TPO항체·갑상선 초음파", prep: "아침 공복 약물 복용 시간 확인", rx: "레보티록신(갑상선호르몬제)" },
+      { name: "이상지질혈증·대사증후군", p: ["원인 미상 체중 변화"], s: ["다음·다뇨·극심한 피로"], img: [], mk: ["AST_ALT"], em: false, onco: false, dev: "1차: 총콜레스테롤·LDL·HDL·중성지방·간기능", prep: "9~12시간 공복 채혈", rx: "스타틴·에제티미브·식사/운동요법" },
+      { name: "골다공증·부갑상선기능항진증", p: ["다음·다뇨·극심한 피로"], s: ["더위/추위 과민"], img: ["골용해"], mk: [], em: false, onco: false, dev: "1차: 골밀도검사(DXA)·혈청 칼슘·인·비타민D·PTH", prep: "칼슘제 복용 이력 및 폐경·골절 병력 확인", rx: "비스포스포네이트·데노수맙·비타민D/칼슘" },
+      { name: "쿠싱증후군·부신피질기능저하증", p: ["원인 미상 체중 변화", "발한 과다·맥박 상승", "다음·다뇨·극심한 피로"], s: [], img: ["종괴"], mk: ["Meta"], em: false, onco: false, dev: "1차: 아침 혈청 코르티솔·ACTH·24시간 소변 유리코르티솔 / 정밀: 부신 CT", prep: "스테로이드 약물·연고·주사 사용 이력 반드시 고지", rx: "원인별 호르몬 보충·부신/뇌하수체 수술" },
+      { name: "뇌하수체 선종·고프로락틴혈증", p: ["안구 돌출·목 압박감", "다음·다뇨·극심한 피로"], s: ["원인 미상 체중 변화"], img: ["종괴"], mk: [], em: false, onco: false, dev: "1차: 뇌하수체 호르몬 패널·시야검사 / 정밀: 셀라 역동적 MRI", prep: "시야 좁아짐(양측 귀쪽 시야 결손) 동반 시 조기 MRI 권장", rx: "도파민작용제·경접형동 미세수술" },
+      { name: "갈색세포종·부신 부수종양 정밀 감별군", p: ["발한 과다·맥박 상승", "원인 미상 체중 변화"], s: [], img: ["종괴", "조영증강"], mk: ["Meta"], em: false, onco: true, cancer: "갈색세포종 · 부신피질암", dev: "1차: 혈장/24시간 소변 메타네프린·부신 역동적 CT", prep: "조직생검 금기(고혈압 위기 위험) — 호르몬 검사 선행 필수", rx: "알파차단제 전처치 후 복강경 부신절제술" },
+      { name: "[암종 감별] 갑상선 유두암·여포암 내분비 감별군", p: ["갑상선 부위 부종·손떨림", "안구 돌출·목 압박감"], s: [], img: ["결절", "석회화"], mk: ["CEA"], em: false, onco: true, cancer: "갑상선 유두암 · 여포암", dev: "1차: 갑상선 초음파(K-TIRADS)·미세침흡인세포검사(FNA)", prep: "초음파상 미세석회화·저에코·침상경계 여부 확인", rx: "갑상선엽절제/전절제술·방사성요오드·TSH 억제요법" },
+      { name: "[암종 감별] 갑상선 수질암·역형성암 감별군", p: ["안구 돌출·목 압박감", "갑상선 부위 부종·손떨림", "원인 미상 체중 변화"], s: [], img: ["결절", "종괴", "림프절 종대"], mk: ["Calc", "CEA"], em: false, onco: true, cancer: "갑상선 수질암 · 역형성암", dev: "1차: Calcitonin·CEA·갑상선 초음파·FNA / 정밀: 경부·흉부 CT·RET 유전자검사", prep: "가족력(다발성 내분비종양 MEN2) 확인 필수", rx: "전갑상선절제술·경부림프절곽청술·표적치료" }
+    ],
+    "5. 내과-신장": [
+      { name: "급성 신손상(AKI)·탈수/약물 유발 신기능 저하", p: ["소변량 급감", "전신·안면 부종", "요독증성 구역·가려움"], s: [], img: [], mk: ["Hb"], em: true, onco: false, dev: "1차: 혈청 크레아티닌·BUN·전해질·소변검사·신장 초음파", prep: "최근 소염진통제(NSAIDs)·조영제·한약 복용 이력 고지", rx: "원인 약물 중단·수액 및 전해질 교정·필요 시 투석" },
+      { name: "만성 콩팥병(CKD) 및 신성 빈혈", p: ["야간뇨·고혈압 악화", "전신·안면 부종", "요독증성 구역·가려움"], s: ["거품뇨·혈뇨"], img: [], mk: ["Hb", "B2MG"], em: false, onco: false, dev: "1차: eGFR·소변 알부민/크레아티닌비·신장 초음파·빈혈/칼슘·인", prep: "저염·적정 단백질 식이 및 신독성 약물 회피", rx: "ARB/ACEi·SGLT2억제제·조혈제·인결합제" },
+      { name: "사구체신염·IgA 신병증", p: ["거품뇨·혈뇨", "전신·안면 부종", "야간뇨·고혈압 악화"], s: [], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 요침사 현미경(이형적혈구)·24시간 단백뇨 / 정밀: 신장 조직생검", prep: "생검 전 혈압 조절 및 항혈전제 중단 상담", rx: "혈압/단백뇨 조절제·스테로이드·면역억제제" },
+      { name: "신증후군(고단백뇨·저알부민혈증·부종)", p: ["전신·안면 부종", "거품뇨·혈뇨"], s: ["소변량 급감"], img: [], mk: [], em: false, onco: false, dev: "1차: 요단백 정량·혈청 알부민·지질 / 정밀: 신장 조직생검·이차성 종양 선별", prep: "성인 막성신병증 등에서는 잠재 악성종양 동반 여부 확인 권장", rx: "이뇨제·면역억제치료·혈전 예방" },
+      { name: "상염색체 우성 다낭신(ADPKD)", p: ["측복부 둔통·신기능 저하", "야간뇨·고혈압 악화", "거품뇨·혈뇨"], s: [], img: ["낭종"], mk: [], em: false, onco: false, dev: "1차: 신장 초음파·복부 CT/MRI·가족력 확인", prep: "뇌동맥류 가족력 동반 시 뇌 MRA 상담", rx: "혈압 관리·톨밥탄(진행 억제제)" },
+      { name: "급성 신우신염·복잡성 요로감염", p: ["측복부 둔통·신기능 저하", "거품뇨·혈뇨"], s: ["소변량 급감"], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 소변배양·혈액배양·염증지표 / 정밀: 신장 초음파·복부 CT", prep: "고열·오한 동반 시 조기 항생제 투여 필요", rx: "경구/정주 항생제·수분 보충" },
+      { name: "신장 혈관질환(신동맥 협착·신경색)", p: ["야간뇨·고혈압 악화", "측복부 둔통·신기능 저하"], s: ["소변량 급감"], img: ["허혈"], mk: ["LDH"], em: false, onco: false, dev: "1차: 신장 도플러 초음파·조영 CT 혈관조영술", prep: "갑작스러운 조절 불능 고혈압·LDH 상승 시 의심", rx: "항응고제·혈관성형술·혈압약 조정" },
+      { name: "당뇨병성·고혈압성 신장병증", p: ["거품뇨·혈뇨", "전신·안면 부종", "야간뇨·고혈압 악화"], s: [], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 소변 알부민/크레아티닌비·eGFR·망막병증 동반 확인", prep: "공복 혈당·혈압 기록 지참", rx: "SGLT2억제제·피네레논·ARB" },
+      { name: "[암종 감별] 신세포암(신장암) 신장내과 감별군", p: ["측복부 둔통·신기능 저하", "거품뇨·혈뇨"], s: [], img: ["종괴", "조영증강", "낭종"], mk: ["Hb", "LDH"], em: false, onco: true, cancer: "신세포암", dev: "1차: 신장 역동적 조영 CT / 정밀: 신장 MRI·흉부 CT·골스캔", prep: "조영제 투여 전 기저 eGFR 확인 필수", rx: "부분/근치적 신절제술·면역항암·표적치료" },
+      { name: "[암종 감별] 신우·요관 요로상피암 감별군", p: ["거품뇨·혈뇨", "측복부 둔통·신기능 저하"], s: [], img: ["종괴", "확장"], mk: ["Hb"], em: false, onco: true, cancer: "신우·요관 요로상피암", dev: "1차: CT 요로조영술(CTU)·요세포검사·방광경", prep: "무통성 육안적 혈뇨 및 수신증 동반 시 정밀 감별", rx: "신요관전절제술·항암·면역치료" }
+    ],
+    "6. 내과-혈액종양": [
+      { name: "철결핍성 빈혈(만성 실혈 원인 탐색 필수)", p: ["극심한 피로·창백(범혈구감소)"], s: ["원인 불명 멍·출혈 경향"], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: CBC·페리틴·혈청철·TIBC / 정밀: 위·대장 내시경(성인 남성·폐경 여성 필수)", prep: "단순 철분제 복용 전 위장관 잠혈·종양 배제 필수", rx: "경구/정주 철분제 및 원인 질환 치료" },
+      { name: "거대적아구성 빈혈(비타민 B12·엽산 결핍)", p: ["극심한 피로·창백(범혈구감소)"], s: [], img: [], mk: ["Hb", "LDH"], em: false, onco: false, dev: "1차: CBC(MCV 상승)·비타민 B12·엽산·말초혈액도말", prep: "위절제술 이력 및 손발 저림 동반 여부 확인", rx: "비타민 B12 주사/경구 보충·엽산" },
+      { name: "면역혈소판감소증(ITP)·혈소판 기능 이상", p: ["원인 불명 멍·출혈 경향"], s: ["극심한 피로·창백(범혈구감소)"], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: CBC·말초혈액도말·응고검사(PT/aPTT)", prep: "점상출혈·잇몸출혈·혈소판 2만 미만 시 신속 진료", rx: "스테로이드·면역글로불린·트롬보포이에틴 수용체작용제" },
+      { name: "재생불량성 빈혈·골수부전 증후군", p: ["극심한 피로·창백(범혈구감소)", "원인 불명 멍·출혈 경향"], s: ["야간 발한·미열 지속"], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: CBC·망상적혈구·말초혈액도말 / 정밀: 골수 흡인 및 생검", prep: "발열 동반 시 호중구감소성 감염 주의", rx: "면역억제요법·조혈모세포이식·수혈" },
+      { name: "반응성 림프절 비대·기쿠치병(조직구괴사성 림프절염)", p: ["전신 림프절 비대(통증 없음)", "야간 발한·미열 지속"], s: [], img: ["림프절 종대"], mk: ["LDH"], em: false, onco: false, dev: "1차: 경부 초음파·바이러스 혈청검사 / 정밀: 림프절 중심바늘/절제 생검", prep: "2~4주 이상 커지거나 단단히 고정된 림프절은 조직생검 필수", rx: "대증치료·단기 스테로이드(악성 림프종 배제 후)" },
+      { name: "골수형성이상증후군(MDS)", p: ["극심한 피로·창백(범혈구감소)", "원인 불명 멍·출혈 경향"], s: ["야간 발한·미열 지속"], img: [], mk: ["Hb", "LDH"], em: false, onco: true, cancer: "골수형성이상증후군", dev: "1차: 말초혈액도말 / 정밀: 골수검사·염색체·NGS 유전자 패널", prep: "고령자의 원인 불명 만성 혈구감소증 시 정밀 평가", rx: "저메틸화제·조혈성장인자·조혈모세포이식" },
+      { name: "[암종 감별] 호지킨·비호지킨 악성 림프종", p: ["전신 림프절 비대(통증 없음)", "야간 발한·미열 지속", "의도치 않은 체중 감소"], s: ["비장·간 비대 복부 팽만"], img: ["림프절 종대", "종괴"], mk: ["B2MG", "LDH", "Hb"], em: false, onco: true, cancer: "악성 림프종", dev: "1차: 림프절 절제생검 / 정밀: 전신 PET-CT·골수검사·LDH·Beta-2 MG", prep: "B 증상(발열·야간발한·체중감소) 유무 기록", rx: "R-CHOP 등 복합면역항암화학요법·방사선·조혈모세포이식" },
+      { name: "[암종 감별] 다발골수종(CRAB 징후 감별군)", p: ["뼈 통증·병적 골절 의심", "극심한 피로·창백(범혈구감소)"], s: ["의도치 않은 체중 감소"], img: ["골용해"], mk: ["B2MG", "Hb", "LDH"], em: false, onco: true, cancer: "다발골수종", dev: "1차: 혈청/소변 단백전기영동·유리경쇄비·칼슘·크레아티닌 / 정밀: 골수검사·전신 저선량 CT/MRI", prep: "신기능 보호를 위해 조영제 사용 및 진통제(NSAIDs) 주의", rx: "프로테아좀억제제·면역조절제·단클론항체·자가조혈모세포이식" },
+      { name: "[암종 감별] 급·만성 백혈병 정밀 감별군", p: ["원인 불명 멍·출혈 경향", "야간 발한·미열 지속", "극심한 피로·창백(범혈구감소)"], s: ["비장·간 비대 복부 팽만"], img: [], mk: ["LDH", "Hb"], em: true, onco: true, cancer: "급성·만성 백혈병", dev: "1차: CBC·말초혈액도말(모세포 확인) / 정밀: 골수검사·유세포분석·유전자검사(BCR-ABL 등)", prep: "백혈구 극심 상승 또는 출혈·고열 시 즉시 혈액내과/응급실 내원", rx: "표적치료제(TKI)·관해유도항암·조혈모세포이식" },
+      { name: "원발불명암(CUP)·전신 다발성 전이 종양 감별군", p: ["의도치 않은 체중 감소", "전신 림프절 비대(통증 없음)", "뼈 통증·병적 골절 의심"], s: ["비장·간 비대 복부 팽만"], img: ["종괴", "림프절 종대", "골용해"], mk: ["CEA", "CA19_9", "LDH"], em: false, onco: true, cancer: "원발불명암 · 다발 전이성 종양", dev: "1차: 흉부·복부·골반 조영 CT·종양표지자 패널 / 정밀: 전신 PET-CT·조직생검 면역염색·NGS", prep: "이전 암 치료력·가족력 및 조직병리 슬라이드 지참", rx: "원발 추정 장기 맞춤형 전신 항암·표적·면역 다학제 치료" }
+    ],
+    "7. 내과-감염·류마티스": [
+      { name: "류마티스 관절염", p: ["조조강직·다발 관절통"], s: ["근육통·전신 쇠약"], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 류마티스인자(RF)·항CCP항체·ESR/CRP·관절 X-ray/초음파", prep: "아침 뻣뻣함(조조강직) 지속 시간(1시간 이상 여부) 기록", rx: "메토트렉세이트(DMARDs)·생물학적제제·JAK억제제" },
+      { name: "전신홍반루푸스(SLE)·자가면역 결합조직질환", p: ["광과민성 발진·구강궤양", "조조강직·다발 관절통", "레이노 현상(손가락 창백·청색증)"], s: ["원인 불명 고열·오한"], img: ["염증"], mk: ["Hb"], em: false, onco: false, dev: "1차: 항핵항체(ANA)·항dsDNA항체·보체(C3/C4)·소변 단백/혈뇨", prep: "자외선 차단 및 신장 침범 여부(거품뇨·부종) 확인", rx: "히드록시클로로퀸·스테로이드·면역억제제" },
+      { name: "쇼그렌증후군", p: ["안구·구강 심한 건조감", "조조강직·다발 관절통"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 항Ro(SSA)/La(SSB)항체·안구건조검사(쉬르머)·침샘초음파", prep: "침샘 부종이 한쪽만 커질 경우 림프종 동반 감별 필요", rx: "인공눈물·필로카르핀·면역조절제" },
+      { name: "전신경화증·레이노병", p: ["레이노 현상(손가락 창백·청색증)", "조조강직·다발 관절통"], s: ["근육통·전신 쇠약"], img: [], mk: [], em: false, onco: false, dev: "1차: 항중심절/항Scl-70항체·손톱주름 모세혈관경·폐기능/심초음파", prep: "한랭 노출 회피 및 연하곤란·호흡곤란 동반 확인", rx: "칼슘채널차단제·혈관확장제·폐섬유화 관리" },
+      { name: "강직성 척추염·척추관절병증", p: ["조조강직·다발 관절통", "근육통·전신 쇠약"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: HLA-B27·천장관절 X-ray/MRI·ESR/CRP", prep: "휴식 시 악화되고 운동 시 호전되는 요통 양상 확인", rx: "NSAIDs·TNF-알파 억제제·IL-17 억제제" },
+      { name: "통풍·가성통풍(결정 유발 관절염)", p: ["조조강직·다발 관절통"], s: ["원인 불명 고열·오한"], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 혈청 요산·관절액 편광현미경 검사·관절 초음파", prep: "급성 발작 중에는 요산 수치가 일시적으로 정상처럼 보일 수 있음", rx: "콜히친·NSAIDs·알로푸리놀/페북소스타트" },
+      { name: "불명열(FUO)·심부 농양/결핵성 감염 감별군", p: ["원인 불명 고열·오한", "근육통·전신 쇠약"], s: ["조조강직·다발 관절통"], img: ["염증", "림프절 종대"], mk: ["LDH", "Hb"], em: false, onco: false, dev: "1차: 혈액배양·결핵반응검사(IGRA)·흉복부 CT / 정밀: 전신 PET-CT", prep: "해외여행력·동물접촉력·약물복용력 기록", rx: "원인균 표적 항생제·항결핵제" },
+      { name: "패혈증·중증 전신 감염 응급 경고군", p: ["원인 불명 고열·오한", "근육통·전신 쇠약"], s: [], img: ["염증"], mk: ["LDH"], em: true, onco: false, dev: "1차: 혈액배양·젖산(Lactate)·프로칼시토닌·활력징후", prep: "고열·오한과 함께 의식 저하·저혈압·빈호흡 시 즉시 응급실 내원", rx: "조기 광범위 항생제·수액소생술" },
+      { name: "염증성 근염(피부근염·다발근염 — 잠재암 동반 주의)", p: ["근육통·전신 쇠약", "광과민성 발진·구강궤양"], s: ["조조강직·다발 관절통"], img: ["염증"], mk: ["AST_ALT", "LDH", "CEA"], em: false, onco: true, cancer: "부종양성 근염 · 잠재 고형암 동반", dev: "1차: CK·근전도·근육 MRI / 정밀: 연령별 암 선별검사(흉복부 CT·내시경)", prep: "성인 피부근염은 진단 후 1~3년 내 암 동반율이 높아 정밀 암검진 병행 필수", rx: "고용량 스테로이드·면역억제제 및 동반 종양 치료" },
+      { name: "[암종 감별] 혈관면역모세포 T세포 림프종·캐슬만병 감별군", p: ["원인 불명 고열·오한", "광과민성 발진·구강궤양", "조조강직·다발 관절통"], s: [], img: ["림프절 종대"], mk: ["LDH", "B2MG", "Hb"], em: false, onco: true, cancer: "T세포 림프종 · 다중심성 캐슬만병", dev: "1차: 림프절 절제생검·전신 CT / 정밀: 전신 PET-CT·골수검사", prep: "자가면역 양상과 림프절 종대·발열이 동반될 때 조직확진 필요", rx: "림프종 항암화학요법·표적면역치료" }
+    ],
+    "8. 가정의학과": [
+      { name: "만성피로증후군·수면 및 자율신경 불균형", p: ["만성 피로·수면장애", "복합 비특이 전신 불편감"], s: ["식욕부진·체력 저하"], img: [], mk: ["Hb", "AST_ALT"], em: false, onco: false, dev: "1차: 전혈구·갑상선·간/신장·비타민D·우울/수면 척도 평가", prep: "6개월 이상 지속 피로 시 기질적 질환(빈혈·내분비·종양) 우선 배제", rx: "수면위생 교정·영양/운동처방·증상 조절" },
+      { name: "비만·대사증후군·지방간 통합 관리", p: ["금연·비만·대사증후군 관리"], s: ["만성 피로·수면장애"], img: [], mk: ["AST_ALT"], em: false, onco: false, dev: "1차: 체성분·공복혈당·HbA1c·지질·간초음파", prep: "12시간 공복 상태 방문", rx: "식사/운동 행동요법·비만치료제·대사약물" },
+      { name: "건강검진 종양표지자·혈액 경계 수치 상담", p: ["건강검진 경계 수치 상담"], s: ["암 가족력 맞춤형 정밀검진 상담"], img: [], mk: ["CEA", "CA19_9", "AFP", "PSA", "CA125"], em: false, onco: false, dev: "1차: 비암성 위양성 요인(흡연·염증·간질환·생리 등) 대조 후 추적검사 및 1차 영상", prep: "기존 검진 결과지 지참 필수", rx: "위양성 배제 추적 프로토콜·맞춤 정밀영상 연계" },
+      { name: "흡연자 폐·심뇌혈관·구강 종합 위험 관리", p: ["금연·비만·대사증후군 관리"], s: ["건강검진 경계 수치 상담"], img: ["결절"], mk: ["CEA"], em: false, onco: false, dev: "1차: 저선량 흉부 CT(30갑년 이상 고위험군)·폐기능·경동맥 초음파", prep: "흡연 기간 및 하루 흡연량(갑년) 계산 확인", rx: "금연보조제(바레니클린 등)·정기 저선량 CT 추적" },
+      { name: "갱년기 증후군·골감소 및 노화 관리", p: ["만성 피로·수면장애", "복합 비특이 전신 불편감"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 호르몬 패널·골밀도(DXA)·유방/부인과 검진 연계", prep: "유방암·혈전증 병력 유무 확인", rx: "호르몬대체요법(적응증 해당 시)·골다공증 예방" },
+      { name: "영양결핍·근감소증·노쇠 예방", p: ["식욕부진·체력 저하", "만성 피로·수면장애"], s: [], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 악력·보행속도·체성분·알부민·빈혈/미량영양소 검사", prep: "단백질 섭취량 및 체중 변화 추이 확인", rx: "맞춤 영양보충·저항성 근력운동 처방" },
+      { name: "유전성·가족성 암 고위험군 맞춤형 정밀검진", p: ["암 가족력 맞춤형 정밀검진 상담"], s: ["건강검진 경계 수치 상담"], img: [], mk: ["CEA", "CA19_9", "AFP", "CA125", "PSA"], em: false, onco: false, dev: "1차: 가계도 분석·조기 내시경/저선량 CT/초음파 / 정밀: 유전상담(BRCA/린치증후군 등)", prep: "직계 가족의 암 진단 연령 및 암종 정보 정리 지참", rx: "고위험군 조기·단축 주기 정밀검진 로드맵" },
+      { name: "국가암검진 이상 소견 1차 연계 상담", p: ["건강검진 경계 수치 상담", "암 가족력 맞춤형 정밀검진 상담"], s: [], img: ["결절", "벽 비후"], mk: ["CEA", "AFP", "Hb"], em: false, onco: false, dev: "1차: 분변잠혈 양성→대장내시경 / 위장조영 이상→위내시경 / 흉부이상→흉부 CT", prep: "검진 통보서 및 영상 CD 지참", rx: "전문 분과 정밀검사 의뢰 및 준비 안내" },
+      { name: "불명확 체중감소·식욕부진 전신 암 선별군", p: ["식욕부진·체력 저하", "복합 비특이 전신 불편감"], s: ["건강검진 경계 수치 상담"], img: ["종괴", "림프절 종대"], mk: ["CEA", "CA19_9", "Hb", "LDH"], em: false, onco: true, cancer: "잠재 악성 종양 전신 선별", dev: "1차: 기본 혈액·종양표지자·흉복부 CT·위/대장 내시경", prep: "6개월 내 평소 체중의 5% 이상 의도치 않은 감소 시 정밀 선별 필수", rx: "원발 장기 규명 후 전문 암센터 다학제 의뢰" },
+      { name: "스트레스성 신체화 장애·만성 통증 동반군", p: ["복합 비특이 전신 불편감", "만성 피로·수면장애"], s: ["식욕부진·체력 저하"], img: [], mk: [], em: false, onco: false, dev: "1차: 기질적 이상 배제 후 정신건강의학과 협진", prep: "수면·정서·스트레스 요인 평가", rx: "인지행동요법·항우울/항불안 보조" }
+    ],
+    "9. 외과(위장관·간담췌·유방갑상선)": [
+      { name: "유방 섬유선종·낭종·유선염(양성 유방질환)", p: ["유방 멍울·유두 분비물"], s: [], img: ["낭종", "염증"], mk: [], em: false, onco: false, dev: "1차: 유방 초음파·유방촬영술(BI-RADS 2~3등급)", prep: "생리 직후 유방 압통이 줄어든 시기에 검사 권장", rx: "정기 추적관찰·맘모톰/절제(크기 증가 시)" },
+      { name: "갑상선 양성 결절·결절성 갑상선종", p: ["목 앞쪽 결절·삼킴 이물감"], s: [], img: ["결절", "낭종"], mk: [], em: false, onco: false, dev: "1차: 갑상선 초음파·갑상선기능검사(TSH)", prep: "초음파 K-TIRADS 2~3등급 시 크기 기준에 따라 추적", rx: "주기적 초음파 추적·고주파절제술(압박 증상 시)" },
+      { name: "담낭 용종·담석증(외과적 절제 평가군)", p: ["우상복부 종괴감·압통"], s: [], img: ["결절", "석회화"], mk: ["AST_ALT"], em: false, onco: false, dev: "1차: 복부 초음파 / 정밀: 내시경초음파(EUS)·복부 CT(용종 ≥10mm 시)", prep: "6시간 이상 금식", rx: "10mm 이상 또는 증상 동반 시 복강경 담낭절제술" },
+      { name: "서혜부·배꼽 탈장 및 복벽 양성 종괴(지방종)", p: ["항문 출혈·탈항·서혜부 팽륜", "복벽·피하 단단한 종괴 촉지"], s: [], img: ["종괴"], mk: [], em: false, onco: false, dev: "1차: 복벽·서혜부 초음파 / 정밀: 복부 CT(감돈·교액 배제)", prep: "돌출 부위가 들어가지 않고 심한 통증·구토 동반 시 응급수술 필요", rx: "복강경/개복 탈장교정술·종괴절제술" },
+      { name: "치핵·치열·항문주위 농양", p: ["항문 출혈·탈항·서혜부 팽륜"], s: [], img: ["염증"], mk: ["Hb"], em: false, onco: false, dev: "1차: 직장수지검사·항문경 / 정밀: 대장내시경(대장암 출혈 감별)", prep: "선홍색 출혈이라도 40세 이상이거나 빈혈 동반 시 대장내시경 필수", rx: "좌욕·연고·치핵절제술·배농술" },
+      { name: "급성 충수염·게실염(급성 복증 외과 감별군)", p: ["우상복부 종괴감·압통"], s: [], img: ["벽 비후", "염증"], mk: [], em: true, onco: false, dev: "1차: 복부 조영 CT·복부 초음파·WBC/CRP", prep: "금식 유지 및 우하복부 반발통 악화 시 즉시 응급 수술 평가", rx: "복강경 충수절제술·항생제 치료" },
+      { name: "[암종 감별] 유방암 외과 정밀 감별군", p: ["유방 멍울·유두 분비물", "유방 피부 함몰·겨드랑이 멍울"], s: [], img: ["종괴", "불규칙 경계", "석회화", "림프절 종대"], mk: ["CA15_3", "CEA"], em: false, onco: true, cancer: "유방암", dev: "1차: 유방촬영·초음파·중심바늘생검 / 정밀: 유방 MRI·전신 PET-CT·뼈스캔", prep: "생검 전 항혈전제 중단 상담", rx: "유방보존술/전절제술·감시림프절생검·보조항암/호르몬/표적/방사선" },
+      { name: "[암종 감별] 갑상선암 외과 수술 평가군", p: ["목 앞쪽 결절·삼킴 이물감"], s: [], img: ["결절", "석회화", "림프절 종대"], mk: ["Calc", "CEA"], em: false, onco: true, cancer: "갑상선암", dev: "1차: 갑상선 초음파·미세침흡인세포검사(FNA) / 정밀: 경부 조영 CT", prep: "성대 기능 확인을 위한 후두내시경 병행", rx: "갑상선 엽절제/전절제술·경부림프절곽청술" },
+      { name: "[암종 감별] 위암·대장암 외과 절제 평가군", p: ["우상복부 종괴감·압통", "항문 출혈·탈항·서혜부 팽륜"], s: [], img: ["종괴", "벽 비후", "림프절 종대", "침윤"], mk: ["CEA", "CA19_9", "Hb"], em: false, onco: true, cancer: "위암 · 대장직장암", dev: "1차: 내시경 조직생검·흉복부 조영 CT / 정밀: PET-CT·직장 MRI", prep: "수술 전 심폐·영양 상태 평가 및 빈혈 교정", rx: "복강경/로봇 위·대장 근치적 절제술 및 림프절 곽청술" },
+      { name: "[암종 감별] 간암·췌장암·담도암 외과 정밀 감별군", p: ["우상복부 종괴감·압통"], s: [], img: ["종괴", "확장", "침윤", "조영증강"], mk: ["AFP", "PIVKA", "CA19_9", "AST_ALT"], em: false, onco: true, cancer: "간세포암 · 췌장암 · 담도암", dev: "1차: 역동적 복부 CT·간 MRI·MRCP / 정밀: ICG 간기능검사·PET-CT", prep: "잔존 간기능 및 주요 혈관(문맥·상장간막동맥) 침범 여부 평가", rx: "간절제술·휘플수술(췌십이지장절제술)·다학제 항암" }
+    ],
+    "10. 흉부외과": [
+      { name: "자연 기흉·외상성 기흉 응급군", p: ["기흉 의심 갑작스러운 흉통"], s: ["흉벽 국소 통증·종괴"], img: [], mk: [], em: true, onco: false, dev: "1차: 흉부 X-ray / 정밀: 흉부 CT(폐기포 확인)", prep: "갑작스러운 한쪽 흉통과 호흡곤란 시 즉시 응급실 내원", rx: "산소투여·흉관삽관술·흉강경 폐기포절제술" },
+      { name: "하지정맥류·만성 정맥부전", p: ["하지정맥 돌출·무거움"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 하지 정맥 혈관초음파(역류 시간 측정)", prep: "장시간 서 있는 직업력 및 야간 종아리 경련 확인", rx: "의료용 압박스타킹·고주파/레이저 폐쇄술·발거술" },
+      { name: "원발성 다한증(수장부·액와부)", p: ["다한증(손·발·겨드랑이)"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 갑상선기능검사(이차성 다한증 배제)·흉부 X-ray", prep: "보상성 다한증 가능성에 대한 충분한 사전 상담", rx: "국소 외용제·이온영동·보톡스·흉강경 교감신경절제술" },
+      { name: "늑연골염·흉벽 양성 종양(연골종·지방종)", p: ["흉벽 국소 통증·종괴", "늑골·흉골 부위 압통 종괴"], s: [], img: ["결절", "염증"], mk: [], em: false, onco: false, dev: "1차: 흉부 X-ray·흉벽 초음파 / 정밀: 흉부 CT", prep: "눌렀을 때 재현되는 국소 압통과 흉골·늑골 골병변 감별", rx: "소염진통제·국소주사·양성 종괴 절제" },
+      { name: "흉선종·전종격동 낭종/기형종", p: ["종격동 압박감·상대정맥 증후군 의심"], s: ["기흉 의심 갑작스러운 흉통"], img: ["종괴", "낭종"], mk: [], em: false, onco: true, cancer: "흉선종 · 흉선암", dev: "1차: 조영 흉부 CT·항아세틸콜린수용체항체(중증근무력증 선별) / 정밀: 흉부 MRI·PET-CT", prep: "눈꺼풀 처짐·복시(중증근무력증) 동반 여부 확인 필수", rx: "흉강경/로봇 흉선절제술·방사선 치료" },
+      { name: "오목가슴(누두흉)·새가슴 흉벽 기형", p: ["흉벽 국소 통증·종괴"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 흉부 CT(Haller 지수)·폐기능·심초음파", prep: "심폐 압박 정도 평가", rx: "너스수술(Nuss procedure)·교정술" },
+      { name: "말초동맥폐색질환(하지 허혈)", p: ["하지정맥 돌출·무거움"], s: [], img: ["허혈", "석회화"], mk: [], em: false, onco: false, dev: "1차: 발목상완지수(ABI)·하지 CT 혈관조영술", prep: "걸을 때 종아리 통증(간헐적 파행) 및 흡연·당뇨력 확인", rx: "항혈소판제·혈관확장제·우회로수술/스텐트" },
+      { name: "[암종 감별] 폐암 흉부외과 수술 평가군", p: ["기흉 의심 갑작스러운 흉통", "흉벽 국소 통증·종괴"], s: ["종격동 압박감·상대정맥 증후군 의심"], img: ["결절", "종괴", "림프절 종대"], mk: ["CEA", "CYFRA"], em: false, onco: true, cancer: "폐암 (수술적 절제 평가)", dev: "1차: 조영 흉부 CT·PET-CT·폐기능검사(FEV1/DLCO)·심초음파", prep: "폐절제 후 잔여 폐기능 예측 평가 필수", rx: "흉강경/로봇 폐엽절제술 및 종격동 림프절 곽청술" },
+      { name: "[암종 감별] 식도암 흉부외과 감별군", p: ["종격동 압박감·상대정맥 증후군 의심"], s: [], img: ["종괴", "벽 비후", "림프절 종대"], mk: ["SCC", "CEA"], em: false, onco: true, cancer: "식도암", dev: "1차: 상부위장관 내시경·EUS·흉복부 CT·PET-CT", prep: "연하곤란·체중감소 및 흡연·음주력 확인", rx: "선행 항암방사선 후 식도절제 및 재건술" },
+      { name: "[암종 감별] 악성 흉막중피종·흉벽 육종 감별군", p: ["흉벽 국소 통증·종괴", "늑골·흉골 부위 압통 종괴"], s: ["종격동 압박감·상대정맥 증후군 의심"], img: ["종괴", "침윤", "골용해"], mk: ["CEA", "CYFRA"], em: false, onco: true, cancer: "악성 흉막중피종 · 흉벽 육종", dev: "1차: 조영 흉부 CT·흉수/흉막 조직생검 / 정밀: 흉부 MRI·PET-CT", prep: "석면 노출 이력 확인 필수", rx: "흉막폐전절제술·항암·면역·방사선 다학제 치료" }
+    ],
+    "11. 신경외과": [
+      { name: "경추·요추 추간판탈출증(디스크)", p: ["경추·요추 디스크 방사통", "팔·다리 감각 저하 및 근력 약화"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 척추 X-ray / 정밀: 경추·요추 MRI", prep: "대소변 장애·하지 급격 마비(마미증후군) 시 응급 수술 필요", rx: "약물·신경차단술·내시경/현미경 디스크제거술" },
+      { name: "척추관 협착증·척추전방전위증", p: ["보행 장애·균형 상실", "경추·요추 디스크 방사통"], s: ["팔·다리 감각 저하 및 근력 약화"], img: [], mk: [], em: false, onco: false, dev: "1차: 요추 굴곡/신전 X-ray / 정밀: 요추 MRI", prep: "걸으면 다리가 저리고 앉아서 쉬면 편해지는 신경성 파행 확인", rx: "약물·물리치료·감압술 및 유합술" },
+      { name: "지주막하출혈·뇌동맥류 파열 응급군", p: ["갑작스러운 극심한 두통"], s: ["아침에 심해지는 두통·구토"], img: [], mk: [], em: true, onco: false, dev: "1차: 뇌 비조영 CT·뇌 CT 혈관조영술(CTA) / 정밀: 뇌혈관조영술", prep: "인생에서 가장 심한 벼락치듯 갑작스러운 두통 시 즉시 119 응급실 이송", rx: "응급 코일색전술·뇌동맥류 결찰술" },
+      { name: "미파열 뇌동맥류·뇌혈관기형", p: ["갑작스러운 극심한 두통"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 뇌 MRA 또는 뇌 CTA / 정밀: 디지털 감산 뇌혈관조영술", prep: "가족력(뇌출혈) 및 고혈압·흡연력 확인", rx: "크기·위치에 따른 추적관찰 또는 스텐트/코일/결찰술" },
+      { name: "만성 경막하혈종·외상 후 두개내 출혈", p: ["보행 장애·균형 상실", "팔·다리 감각 저하 및 근력 약화", "아침에 심해지는 두통·구토"], s: [], img: [], mk: [], em: true, onco: false, dev: "1차: 뇌 비조영 CT", prep: "수주 전 가벼운 머리 부딪힘 및 항혈전제 복용 여부 확인", rx: "천공배액술·혈종제거술" },
+      { name: "정상압 수두증(보행·인지·배뇨 장애)", p: ["보행 장애·균형 상실"], s: [], img: ["확장"], mk: [], em: false, onco: false, dev: "1차: 뇌 MRI·요추 천자 배액 테스트", prep: "자석에 붙은 듯한 종종걸음·치매 양상 동반 여부 확인", rx: "뇌실-복강 단락술(VP shunt)" },
+      { name: "수막종·청신경초종(양성 두개내 종양)", p: ["아침에 심해지는 두통·구토", "보행 장애·균형 상실"], s: [], img: ["종괴", "조영증강"], mk: [], em: false, onco: true, cancer: "수막종 · 신경초종", dev: "1차: 조영증강 뇌 MRI·청력/시야 검사", prep: "서서히 진행하는 국소 신경증상 평가", rx: "미세현미경 절제술·감마나이프 방사선수술" },
+      { name: "[암종 감별] 교모세포종·원발성 악성 뇌종양", p: ["아침에 심해지는 두통·구토", "팔·다리 감각 저하 및 근력 약화"], s: ["갑작스러운 극심한 두통"], img: ["종괴", "조영증강", "침윤"], mk: ["LDH"], em: false, onco: true, cancer: "원발성 악성 뇌종양(교모세포종 등)", dev: "1차: 역동적 조영 뇌 MRI(확산·관류·분광) / 정밀: 정위적 생검·분자유전자(IDH·MGMT)", prep: "아침 두통·구토·발작·성격변화 동반 시 조기 뇌 MRI 필수", rx: "최대 안전 절제술·테모졸로마이드 항암·방사선 병용요법" },
+      { name: "[암종 감별] 전이성 뇌종양(폐·유방·위장관암 원발 탐색)", p: ["아침에 심해지는 두통·구토", "보행 장애·균형 상실", "팔·다리 감각 저하 및 근력 약화"], s: [], img: ["종괴", "조영증강"], mk: ["CEA", "CYFRA", "CA15_3"], em: false, onco: true, cancer: "전이성 뇌종양", dev: "1차: 조영 뇌 MRI / 정밀: 흉복부 CT·전신 PET-CT(원발암 탐색)", prep: "과거 또는 현재 암 병력 유무 반드시 고지", rx: "정위적 방사선수술(감마나이프)·전뇌방사선·뇌투과 표적/면역항암" },
+      { name: "[암종 감별] 척수 종양·척추 전이암(경막외 압박 주의)", p: ["척추 야간통·하지 마비 진행", "팔·다리 감각 저하 및 근력 약화", "보행 장애·균형 상실"], s: [], img: ["종괴", "침윤", "골용해"], mk: ["PSA", "CEA", "LDH"], em: true, onco: true, cancer: "척수 종양 · 척추 전이암", dev: "1차: 전척추 조영 MRI / 정밀: 전신 PET-CT·골스캔", prep: "야간 척추통과 하지 힘 빠짐 동반 시 척수 압박 응급 평가 필수", rx: "감압 및 척추고정술·방사선치료·원발암 전신치료" }
+    ],
+    "12. 신경과": [
+      { name: "급성 허혈성 뇌졸중(뇌경색)·일과성 허혈발작", p: ["갑작스러운 편측 마비·언어장애"], s: ["시야 결손·복시 동반 신경증상"], img: ["허혈"], mk: [], em: true, onco: false, dev: "1차: 뇌 비조영 CT·뇌 MRI(확산강조영상)·MRA", prep: "발생 시각 정확히 기록 후 골든타임 내 응급실 이송 최우선", rx: "정맥내 혈전용해제(tPA)·동맥내 혈전제거술·항혈전제" },
+      { name: "양성 돌발성 두위현훈(이석증)·전정신경염", p: ["어지럼증·이석증 의심"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 비디오 안진검사(VNG)·두위변환검사(Dix-Hallpike)", prep: "편측 마비·발음어눌함·복시 동반 시 중추성(뇌졸중) 감별 MRI 필요", rx: "이석치환술(Epley법)·전정재활" },
+      { name: "편두통·긴장형 두통·군발두통", p: ["반복성 편두통·일시 의식소실"], s: ["시야 결손·복시 동반 신경증상"], img: [], mk: [], em: false, onco: false, dev: "1차: 신경학적 진찰·두통일기 / 정밀: 비전형 경고증상 시 뇌 MRI", prep: "진통제 과용 여부 및 전조증상(시각 섬광 등) 확인", rx: "트립탄 계열·CGRP 표적 예방치료제" },
+      { name: "파킨슨병·본태성 떨림", p: ["손떨림·서동증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 신경학적 진찰·뇌 MRI / 정밀: 도파민 운반체 PET(FP-CIT PET)", prep: "위장약·정신과 약물 등 약물유발성 파킨슨증 배제 필요", rx: "레보도파·도파민작용제·MAO-B억제제" },
+      { name: "뇌전증·일과성 의식소실(경련성 질환)", p: ["반복성 편두통·일시 의식소실"], s: ["갑작스러운 편측 마비·언어장애"], img: [], mk: [], em: false, onco: false, dev: "1차: 뇌파검사(EEG)·뇌 MRI(뇌전증 프로토콜)·심전도(심인성 실신 감별)", prep: "목격자 진술(눈 돌아감·사지 강직·지속시간) 기록 지참", rx: "항경련제(레비티라세탐·라모트리진 등)" },
+      { name: "알츠하이머병·혈관성 인지장애", p: ["손떨림·서동증"], s: [], img: ["허혈"], mk: [], em: false, onco: false, dev: "1차: 신경심리검사(SNSB)·혈액(갑상선·비타민B12)·뇌 MRI", prep: "보호자 동반 방문 권장", rx: "아세틸콜린분해효소억제제·메만틴" },
+      { name: "당뇨병성·항암유발성 말초신경병증", p: ["손발 끝 저림·말초신경병증"], s: [], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 신경전도검사(NCS)·근전도·HbA1c·비타민B12·단백전기영동", prep: "장갑·양말 모양의 대칭성 저림 양상 확인", rx: "프레가발린·둘록세틴·원인 대사교정" },
+      { name: "중증근무력증·길랭-바레 증후군", p: ["시야 결손·복시 동반 신경증상", "손발 끝 저림·말초신경병증"], s: [], img: ["종괴"], mk: [], em: true, onco: false, dev: "1차: 반복신경자극검사·항AChR/MuSK항체·흉부 CT(흉선종 동반 확인)", prep: "호흡근 약화·삼킴곤란 진행 시 즉시 응급 평가", rx: "피리도스티그민·면역글로불린·혈장교환술" },
+      { name: "부종양성 신경증후군(소뇌변성·변연계 뇌염)", p: ["어지럼증·이석증 의심", "손발 끝 저림·말초신경병증"], s: ["시야 결손·복시 동반 신경증상"], img: ["종괴"], mk: ["NSE", "CEA", "CA125"], em: false, onco: true, cancer: "부종양성 신경증후군 (폐암·난소암 등 잠재암)", dev: "1차: 부종양성 자가항체(Hu·Yo 등)·뇌 MRI / 정밀: 전신 PET-CT", prep: "암 진단 전 신경학적 증상이 먼저 나타나는 경우가 있어 전신 암 선별 병행", rx: "원발 종양 치료 및 면역치료" },
+      { name: "[암종 감별] 중추신경계 림프종·뇌수막 암종증 감별군", p: ["시야 결손·복시 동반 신경증상", "갑작스러운 편측 마비·언어장애"], s: ["손발 끝 저림·말초신경병증"], img: ["종괴", "침윤"], mk: ["LDH", "B2MG"], em: false, onco: true, cancer: "원발성 중추신경계 림프종 · 뇌수막 암종증", dev: "1차: 조영 뇌·척추 MRI·뇌척수액 세포병리·유세포검사 / 정밀: 전신 PET-CT", prep: "다발성 뇌신경 마비·두통 동반 시 정밀 평가", rx: "고용량 메토트렉세이트 기반 항암·방사선 치료" }
+    ],
+    "13. 정형외과": [
+      { name: "퇴행성 슬관절염·고관절염", p: ["무릎·고관절 통증 및 부종"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 체중부하 관절 X-ray / 정밀: 관절 MRI", prep: "보행 시 통증 및 계단 오르내림 불편 정도 확인", rx: "소염진통제·히알루론산 주사·인공관절치환술" },
+      { name: "회전근개 파열·오십견(유착성 관절낭염)", p: ["어깨 회전근개 통증·운동 제한"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 어깨 X-ray·어깨 초음파 / 정밀: 어깨 MRI", prep: "능동/수동 관절가동범위 제한 및 야간 옆으로 누울 때 통증 확인", rx: "물리치료·스테로이드/체외충격파·관절경 봉합술" },
+      { name: "급성 요추 염좌·근근막 요통", p: ["급성 요통·염좌"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 요추 X-ray", prep: "하지 방사통·발열·체중감소·야간통 유무 배제", rx: "소염진통제·근이완제·안정 및 물리치료" },
+      { name: "수근관증후군(손목터널증후군)·족저근막염", p: ["손목·발목 저림 및 관절 변형"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 신경전도검사·근골격 초음파", prep: "야간에 손이 저려 깨고 털면 호전되는 양상 확인", rx: "손목 보조기·국소주사·횡수근인대 유리술" },
+      { name: "반월상연골판 파열·십자인대 손상", p: ["무릎·고관절 통증 및 부종"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 무릎 X-ray·무릎 MRI", prep: "스포츠 외상 이력 및 무릎 잠김·불안정성 확인", rx: "보조기·재활·관절경 연골판/인대 재건술" },
+      { name: "골다공증성 척추 압박골절", p: ["급성 요통·염좌", "야간에 악화되는 국소 골통증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 척추 X-ray·골밀도(DXA) / 정밀: 척추 MRI(병적 골절 감별)", prep: "암 병력이 있는 경우 단순 압박골절과 전이성 병적 골절 구분 필수", rx: "보조기·골다공증 치료·척추체성형술" },
+      { name: "결절종·지방종·양성 연부조직 종양", p: ["사지·관절 주위 단단한 종괴"], s: [], img: ["낭종"], mk: [], em: false, onco: false, dev: "1차: 근골격 초음파 / 정밀: 사지 MRI(5cm 이상·심부·급성장 시)", prep: "5cm 이상 크거나 근막 아래 깊숙이 고정된 종괴는 육종 감별 필요", rx: "추적관찰·흡인·절제술" },
+      { name: "[암종 감별] 골육종·연골육종·유잉육종", p: ["야간에 악화되는 국소 골통증", "사지·관절 주위 단단한 종괴"], s: ["무릎·고관절 통증 및 부종"], img: ["골용해", "골막반응", "종괴"], mk: ["LDH"], em: false, onco: true, cancer: "골육종 · 연골육종 · 유잉육종", dev: "1차: 단순 X-ray(골파괴·골막반응) / 정밀: 조영 MRI·흉부 CT·전신 골스캔·계획된 조직생검", prep: "청소년·청년기 무릎 주위 야간 골통증 시 단순 성장통으로 넘기지 말고 X-ray 필수", rx: "선행 항암·사지보존 종양절제술·보조 항암" },
+      { name: "[암종 감별] 연부조직육종(지방육종·활막육종 등)", p: ["사지·관절 주위 단단한 종괴"], s: ["야간에 악화되는 국소 골통증"], img: ["종괴", "침윤"], mk: ["LDH"], em: false, onco: true, cancer: "연부조직육종", dev: "1차: 연부조직 초음파·조영 MRI / 정밀: 중심바늘생검(절제 경로 고려)·흉부 CT·PET-CT", prep: "무분별한 단순 절제 전 반드시 근골격종양 전문의 생검 계획 필요", rx: "광범위 절제술·방사선·항암 다학제 치료" },
+      { name: "[암종 감별] 전이성 골종양(유방·전립선·폐·신장암 골전이)", p: ["야간에 악화되는 국소 골통증", "급성 요통·염좌"], s: [], img: ["골용해", "석회화"], mk: ["PSA", "CA15_3", "CEA", "LDH"], em: false, onco: true, cancer: "전이성 골종양", dev: "1차: 전신 골스캔(Bone scan)·해당 부위 X-ray/MRI / 정밀: PET-CT", prep: "암 병력자에서 새로 생긴 야간 골통증 시 즉각 평가", rx: "데노수맙/졸레드론산·방사선치료·예방적 내고정술" }
+    ],
+    "14. 재활의학과": [
+      { name: "뇌졸중·외상성 뇌손상 후 편마비·연하 재활", p: ["뇌졸중·수술 후 근력 재활", "연하 재활·보행 교정"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 도수근력·균형평가·비디오투시연하검사(VFSS)", prep: "사레들림·흡인성 폐렴 예방을 위한 식이 단계 평가", rx: "중추신경계 발달재활·연하전기치료·보행훈련" },
+      { name: "경추·요추 근막통증증후군 및 자세 불균형", p: ["만성 거북목·근막통증", "척추 측만·자세 불균형 통증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 전척추 X-ray·근골격 초음파", prep: "작업 환경 및 수면 자세 점검", rx: "도수/운동치료·통증유발점주사·체외충격파" },
+      { name: "유방암·부인과암 수술/방사선 후 상·하지 림프부종", p: ["암 치료 후 림프부종 관리"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 사지 둘레 계측·림프신티그래피·정맥초음파(심부정맥혈전 배제)", prep: "부종 부위 채혈·혈압측정·상처 감염 주의", rx: "복합림프물리치료(CDT)·압박붕대/스타킹·림프정맥문합술 연계" },
+      { name: "스포츠 손상·건병증·관절 수술 후 기능 회복", p: ["스포츠 손상 기능 회복", "뇌졸중·수술 후 근력 재활"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 근골격 초음파·등속성 근력검사", prep: "재활 단계별 목표 설정", rx: "단계적 맞춤 운동재활·물리치료" },
+      { name: "척수손상·말초신경손상 재활 및 경직 관리", p: ["뇌졸중·수술 후 근력 재활", "연하 재활·보행 교정"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 근전도·신경전도·배뇨기능 평가", prep: "욕창 및 관절구축 예방 관리", rx: "경직 완화 약물·보툴리눔독소 주사·보조기 처방" },
+      { name: "소아 발달지연·사경·뇌성마비 재활", p: ["연하 재활·보행 교정"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 발달선별검사·목빗근 초음파(사경)", prep: "조기 개입 및 가정 운동 교육", rx: "소아 물리·작업·언어치료" },
+      { name: "심장·호흡 재활(심근경색·COPD·폐절제 후)", p: ["스포츠 손상 기능 회복", "뇌졸중·수술 후 근력 재활"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 심폐운동부하검사(CPET)·6분 보행검사", prep: "심전도 모니터링 하 안전 운동 강도 산출", rx: "유산소·호흡근 강화 재활 프로그램" },
+      { name: "특발성 척추측만증·성장기 체형 교정", p: ["척추 측만·자세 불균형 통증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 전척추 기립 X-ray(Cobb 각도 측정)", prep: "성장판 잔여 여부(Risser 단계) 확인", rx: "슈로스 운동치료·보조기(20~40도)" },
+      { name: "암 생존자 피로·근감소·항암 후 기능 회복 프로그램", p: ["암 치료 후 림프부종 관리", "뇌졸중·수술 후 근력 재활"], s: [], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 체성분·심폐지구력·말초신경병증 평가", prep: "골전이 유무 확인 후 안전한 운동 강도 설정", rx: "암 재활 맞춤 유산소·근력 복합 처방" },
+      { name: "전정재활·노인 낙상 예방 균형 훈련", p: ["연하 재활·보행 교정"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 동적 자세균형검사·하지 근력평가", prep: "복용 중인 어지럼 유발 약물 점검", rx: "전정안구반사 훈련·균형 운동" }
+    ],
+    "15. 마취통증의학과": [
+      { name: "대상포진 급성기 통증 및 대상포진 후 신경통", p: ["대상포진 후 신경통"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 피부 병변·피부분절 감각 평가", prep: "발진 발생 72시간 내 항바이러스제 투여 여부 확인", rx: "프레가발린·가바펜틴·교감신경/경막외 차단술" },
+      { name: "요추·경추 신경근병증(비수술 신경차단술 대상)", p: ["난치성 만성 척추·관절 통증"], s: ["수술 후 만성 신경병증성 통증"], img: [], mk: [], em: false, onco: false, dev: "1차: 척추 MRI·C-arm 영상증폭장치 유도 진단적 신경차단", prep: "항혈전제 복용 시 경막외 주사 전 중단 기간 확인 필수", rx: "선택적 신경근차단술·경막외 스테로이드 주사·고주파열응고술" },
+      { name: "삼차신경통·비정형 안면통", p: ["삼차신경통·복합부위통증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 뇌 MRI(삼차신경 혈관 압박·종양 배제)", prep: "세수·양치·식사 시 전기가 통하듯 찌르는 발작성 안면통 확인", rx: "카르바마제핀·옥스카르바제핀·삼차신경절 고주파술" },
+      { name: "복합부위통증증후군(CRPS)", p: ["삼차신경통·복합부위통증"], s: ["수술 후 만성 신경병증성 통증"], img: [], mk: [], em: false, onco: false, dev: "1차: 삼상 골스캔·체열촬영·자율신경검사", prep: "외상·수술 후 불균형적인 극심한 이질통·부종·피부색 변화 확인", rx: "다학제 약물·교감신경차단·척수자극기 삽입 검토" },
+      { name: "척추수술 후 통증증후군(FBSS)", p: ["수술 후 만성 신경병증성 통증", "난치성 만성 척추·관절 통증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 조영 척추 MRI(경막외 유착·재발 디스크 감별)", prep: "이전 수술 기록지 및 영상 지참", rx: "경막외 신경성형술·풍선확장술·척수자극술" },
+      { name: "긴장성·경추성 두통 및 후두신경통", p: ["근막통증증후군·두통"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 경추 X-ray·초음파 유도 대후두신경 평가", prep: "뒷목에서 정수리로 뻗치는 찌릿한 통증 확인", rx: "초음파 유도 후두신경차단술·근막주사" },
+      { name: "섬유근통·전신 만성 근막통증", p: ["근막통증증후군·두통", "난치성 만성 척추·관절 통증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 류마티스·갑상선 질환 배제 혈액검사·압통점 평가", prep: "수면장애·피로 동반 여부 확인", rx: "SNRI·프레가발린·유산소 운동요법" },
+      { name: "퇴행성 관절·오십견 비수술 통증 중재", p: ["난치성 만성 척추·관절 통증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 관절 초음파·X-ray", prep: "당뇨 환자의 경우 스테로이드 주사 후 일시적 혈당 상승 안내", rx: "초음파 유도 관절강내 주사·신경분지 고주파술" },
+      { name: "[암종 연동] 암성 통증 및 내장신경총 차단 상담군", p: ["암성 통증 조절 상담"], s: ["난치성 만성 척추·관절 통증"], img: ["종괴", "침윤", "골용해"], mk: ["CA19_9", "CEA"], em: false, onco: true, cancer: "암성 통증 (췌장암·골전이 등)", dev: "1차: 통증척도(NRS)·조영 CT/골스캔(통증 원인 병변 확인)", prep: "현재 복용 중인 마약성/비마약성 진통제 용량표 지참", rx: "단계적 진통제 적정·복강신경총/상하복신경총 차단술·척수강내 약물펌프" },
+      { name: "항암제 유발 말초신경병증(CIPN) 통증 클리닉", p: ["수술 후 만성 신경병증성 통증"], s: ["암성 통증 조절 상담"], img: [], mk: [], em: false, onco: false, dev: "1차: 신경병증 통증 설문·감각검사", prep: "항암제 종류(플라티넘·탁산계 등) 및 투여 주기 기록", rx: "둘록세틴·신경병증 보조제·물리치료" }
+    ],
+    "16. 피부과": [
+      { name: "모반(점)·지루각화증·표피낭종(양성 피부병변)", p: ["피부 결절·색소 경계 변화"], s: [], img: ["낭종"], mk: [], em: false, onco: false, dev: "1차: 더모스코피(피부확대경) 검사", prep: "대칭적이고 경계가 매끄러우며 크기 변화 없는 양성 소견 확인", rx: "경과관찰·외과적 절제(낭종)" },
+      { name: "급·만성 두드러기·혈관부종", p: ["급성 두드러기·가려움"], s: [], img: [], mk: [], em: true, onco: false, dev: "1차: 알레르기 혈액검사·자가혈청피부반응검사", prep: "입술·눈 주위 부종이나 호흡곤란·어지럼(아나필락시스) 동반 시 즉시 응급실 내원", rx: "2세대 항히스타민제·오말리주맙·단기 스테로이드" },
+      { name: "아토피 피부염·접촉피부염·습진", p: ["만성 습진·건선 악화", "급성 두드러기·가려움"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 총 IgE·특이 IgE·첩포검사(알레르기 접촉피부염)", prep: "보습제 도포 및 악화 유발 물질 회피", rx: "국소 스테로이드/칼시뉴린억제제·생물학적제제(두필루맙)·JAK억제제" },
+      { name: "건선·장미색비강진", p: ["만성 습진·건선 악화"], s: [], img: ["염증"], mk: ["SCC"], em: false, onco: false, dev: "1차: 피부 진찰·건선관절염 동반 평가 / 정밀: 비전형 판상 병변 시 펀치 생검", prep: "광범위 건선 시 SCC 항원 수치가 비암성으로 상승할 수 있음", rx: "비타민D유도체·광선치료·생물학적제제(IL-17/23 억제제)" },
+      { name: "대상포진·단순포진·수포성 피부질환", p: ["진물·수포성 피부병변"], s: ["급성 두드러기·가려움"], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: Tzanck 도말·PCR·수포액 검사", prep: "안면(눈 주위) 대상포진 시 안과 협진 필수", rx: "항바이러스제·진통제·습윤드레싱" },
+      { name: "조갑진균증(손발톱 무좀)·조갑 흑색선조 감별군", p: ["손발톱 검은 세로줄·변색"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: KOH 도말·진균배양·조갑 더모스코피 / 정밀: 불규칙 흑색선조 시 조갑기질 생검", prep: "성인에서 새로 생겨 넓어지거나 손톱 주위 피부까지 번지는(Hutchinson 징후) 검은 줄은 흑색종 감별 필수", rx: "항진균제(무좀 확정 시) 또는 조직생검" },
+      { name: "광선각화증·보웬병(상피내암 전구병변)", p: ["피부 결절·색소 경계 변화", "점 크기 급증·출혈·궤양화"], s: [], img: [], mk: [], em: false, onco: true, cancer: "광선각화증 · 보웬병(편평상피상피내암)", dev: "1차: 더모스코피·피부 펀치 생검", prep: "자외선 노출 부위(얼굴·손등)의 각질·붉은 반점 지속 시 생검 권장", rx: "냉동치료·이미퀴모드 크림·광역동치료·절제술" },
+      { name: "[암종 감별] 기저세포암·피부 편평상피세포암", p: ["점 크기 급증·출혈·궤양화", "피부 결절·색소 경계 변화"], s: [], img: ["결절", "종괴"], mk: ["SCC"], em: false, onco: true, cancer: "기저세포암 · 피부 편평상피암", dev: "1차: 더모스코피·피부 펀치/절제 생검 / 정밀: 경부/림프절 초음파·CT", prep: "아물지 않고 반복 출혈·궤양이 생기는 진주빛 결절 시 조직검사 필수", rx: "모즈미세도식수술(Mohs surgery)·광범위 절제술" },
+      { name: "[암종 감별] 악성 흑색종(피부·손발톱·점막)", p: ["점 크기 급증·출혈·궤양화", "피부 결절·색소 경계 변화", "손발톱 검은 세로줄·변색"], s: [], img: ["결절", "림프절 종대"], mk: ["LDH"], em: false, onco: true, cancer: "악성 흑색종", dev: "1차: 더모스코피·전층 절제 생검(Breslow 두께 측정) / 정밀: 감시림프절 생검·PET-CT·뇌 MRI", prep: "레이저 제거 절대 금기 — 반드시 병리 조직생검 선행", rx: "광범위 절제술·면역항암제(PD-1)·BRAF/MEK 표적치료" },
+      { name: "[암종 감별] 균상식육종(피부 T세포 림프종)·유방외 파제트병", p: ["만성 습진·건선 악화", "진물·수포성 피부병변"], s: ["피부 결절·색소 경계 변화"], img: ["림프절 종대"], mk: ["LDH", "B2MG"], em: false, onco: true, cancer: "피부 T세포 림프종 · 유방외 파제트병", dev: "1차: 다발 부위 피부 조직생검·면역염색 / 정밀: 전신 PET-CT·말초혈액 유세포분석", prep: "연고 치료에 반응하지 않는 사타구니·회음부 습진양 병변 시 조직검사 필수", rx: "광선치료·국소치료·광범위 절제·전신 표적/항암" }
+    ],
+    "17. 피부미용·성형·탈모": [
+      { name: "안드로겐성 탈모(남성형·여성형 탈모)", p: ["모발 가늘어짐·탈모"], s: [], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 모발확대경(트리코스코피)·페리틴·갑상선기능검사", prep: "두피 염증·지루성 피부염 동반 여부 확인", rx: "피나스테리드/두타스테리드(남성)·미녹시딜·모발이식" },
+      { name: "원형탈모·휴지기 탈모", p: ["모발 가늘어짐·탈모"], s: [], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: 트리코스코피·빈혈(Hb/페리틴)·갑상선·자가면역 선별", prep: "최근 3개월 내 급격한 다이어트·고열·출산·스트레스 여부 확인", rx: "국소/병변내 스테로이드·면역요법·JAK억제제(중증)" },
+      { name: "광노화·안면 주름·피부 탄력 저하", p: ["피부 탄력 저하·주름"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 3D 피부진단기·피부 두께/탄력 평가", prep: "항혈전제 복용 및 최근 필러/실리프팅 시술 이력 고지", rx: "보툴리눔독소·필러·고주파(RF)·집속초음파(HIFU)" },
+      { name: "기미·오타모반양반점·염증후 색소침착", p: ["기미·색소침착·홍조"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 우드등·더모스코피(흑색종·광선각화증 배제 후 색소 깊이 판별)", prep: "레이저 시술 전 악성 색소 병변(ABCDE 기준) 배제 필수", rx: "저출력 피코/큐스위치 레이저·트라넥삼산·자외선차단" },
+      { name: "주사(Rosacea)·안면홍조·모세혈관확장", p: ["기미·색소침착·홍조"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 피부확대경·모낭충 검사", prep: "열감·음주·스테로이드 연고 오남용 이력 확인", rx: "혈관레이저(PDL)·외용 이버멕틴/메트로니다졸" },
+      { name: "여드름 흉터·모공 확장", p: ["모공·여드름 흉터 개선"], s: ["기미·색소침착·홍조"], img: [], mk: [], em: false, onco: false, dev: "1차: 흉터 유형 분류(아이스픽·박스카·롤링형)", prep: "경구 이소트레티노인 복용 시 침습적 시술 간격 확인", rx: "프락셔널 레이저·니들RF·서브시전·스킨부스터" },
+      { name: "비후성 반흔·켈로이드 흉터", p: ["흉터·켈로이드·윤곽 상담"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 흉터 크기·경도·유착 평가(피부섬유육종 감별)", prep: "가족력 및 이전 수술 부위 켈로이드 발생 이력 확인", rx: "병변내 스테로이드/5-FU 주사·실리콘시트·혈관레이저" },
+      { name: "안검하수·눈밑 지방 돌출(성형 기능·미용 상담)", p: ["안검하수·눈밑 지방 상담"], s: ["피부 탄력 저하·주름"], img: [], mk: [], em: false, onco: false, dev: "1차: 눈꺼풀 올림근 기능·안구건조증 평가(중증근무력증 안구형 감별)", prep: "항혈전제·아스피린·오메가3 수술 전 중단 상담", rx: "눈매교정술·상/하안검 성형술" },
+      { name: "지방이식·필러 합병증(결절·육아종·혈관폐색 주의)", p: ["흉터·켈로이드·윤곽 상담"], s: [], img: ["결절", "염증"], mk: [], em: true, onco: false, dev: "1차: 고해상도 안면 초음파(필러 위치·혈류 확인)", prep: "시술 직후 피부 창백·망상청피반·극심한 통증·시야 이상 시 즉시 응급 처치", rx: "히알루로니다제 용해·항생제·고압산소치료" },
+      { name: "미용 시술 전 비정형 색소·결절 악성 선별군", p: ["기미·색소침착·홍조", "흉터·켈로이드·윤곽 상담"], s: [], img: ["결절"], mk: ["LDH"], em: false, onco: true, cancer: "기저세포암 · 흑색종 사전 배제", dev: "1차: 더모스코피 / 정밀: 피부과 펀치 생검 의뢰", prep: "레이저로 태우기 전 조직검사 필요 여부 확인", rx: "피부과 조직확진 후 외과적 절제" }
+    ],
+    "18. 이비인후과": [
+      { name: "급·만성 비부비동염(축농증)·비용종", p: ["코막힘·일측성 비출혈·후각 저하"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 비내시경·부비동 X-ray / 정밀: 부비동 CT(한쪽만 막히거나 피가 날 때 필수)", prep: "일측성 코막힘·혈성 콧물은 반전성 유두종·비부비동암 감별 필요", rx: "비강 스테로이드 스프레이·생리식염수 세척·내시경 부비동수술" },
+      { name: "알레르기 비염·비중격 만곡증", p: ["코막힘·일측성 비출혈·후각 저하"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 비내시경·알레르기 MAST/피부단자검사", prep: "항히스타민제 복용 시 피부단자검사 수일 전 중단", rx: "항히스타민제·비강 스테로이드·비중격교정술" },
+      { name: "성대결절·성대폴립·인후두역류질환", p: ["쉰 목소리 2주 이상 지속"], s: ["인두 이물감·삼킴 시 귀 방사통"], img: [], mk: [], mk: [], em: false, onco: false, dev: "1차: 후두내시경·후두스트로보스코피", prep: "흡연자에서 2주 이상 지속되는 쉰 목소리는 성문암 배제 필수", rx: "음성치료·위산억제제·후두미세수술" },
+      { name: "돌발성 난청·메니에르병·이명", p: ["이명·일측성 난청·귀 통증"], s: [], img: [], mk: [], em: true, onco: false, dev: "1차: 순음청력검사·고막운동성검사 / 정밀: 일측성 감각신경성 난청 시 내이도 MRI(청신경초종 배제)", prep: "돌발성 난청은 발병 2주 이내 조기 치료가 청력 회복에 중요", rx: "고용량 스테로이드·고실내 주사·이뇨제(메니에르)" },
+      { name: "급·만성 중이염·진주종성 중이염", p: ["이명·일측성 난청·귀 통증"], s: [], img: ["염증", "골용해"], mk: [], em: false, onco: false, dev: "1차: 귀내시경·청력검사 / 정밀: 측두골 CT", prep: "악취 나는 이루·어지럼·안면마비 동반 시 진주종 합병증 감별", rx: "항생제 점이액·고실성형술·유양돌기절제술" },
+      { name: "편도주위농양·수면무호흡증", p: ["편도 비대·코골이·수면무호흡"], s: ["인두 이물감·삼킴 시 귀 방사통"], img: ["염증"], mk: [], em: true, onco: false, dev: "1차: 인후두 내시경·경부 CT(농양 의심 시)·수면다원검사", prep: "입이 안 벌어지고 침 삼키기 힘들며 호흡곤란 시 응급 배농 필요", rx: "항생제·농양 절개배농·양압기(CPAP)·편도절제술" },
+      { name: "타석증·침샘염·양성 이하선/악하선 종양", p: ["목 옆쪽(경부) 2주 이상 멍울"], s: ["인두 이물감·삼킴 시 귀 방사통"], img: ["석회화", "결절", "종괴"], mk: [], em: false, onco: false, dev: "1차: 경부 초음파·경부 조영 CT·미세침흡인세포검사(FNA)", prep: "식사 시 턱밑 부종은 타석증, 고정된 무통성 멍울은 침샘종양(다형선종/점액표피양암종) 감별", rx: "타석제거·이하선/악하선 절제술" },
+      { name: "[암종 감별] 후두암·하인두암·구인두암", p: ["쉰 목소리 2주 이상 지속", "인두 이물감·삼킴 시 귀 방사통", "목 옆쪽(경부) 2주 이상 멍울"], s: [], img: ["종괴", "림프절 종대", "침윤"], mk: ["SCC", "CEA"], em: false, onco: true, cancer: "후두암 · 인두암", dev: "1차: 굴곡 후두내시경·조직생검 / 정밀: 경부·흉부 조영 CT·PET-CT·p16(HPV) 검사", prep: "흡연·음주력 및 삼킬 때 한쪽 귀로 뻗치는 통증 확인", rx: "레이저 후두절제·방사선·항암방사선 동시요법" },
+      { name: "[암종 감별] 비인두암·비부비동암", p: ["코막힘·일측성 비출혈·후각 저하", "이명·일측성 난청·귀 통증", "목 옆쪽(경부) 2주 이상 멍울"], s: [], img: ["종괴", "침윤", "림프절 종대"], mk: ["SCC"], em: false, onco: true, cancer: "비인두암 · 비부비동암", dev: "1차: 비인두 내시경·조직생검 / 정밀: 조영 부비동/두개저 MRI·PET-CT·EBV 검사", prep: "성인에서 한쪽 귀만 물이 차는(삼출성 중이염) 증상 + 경부 멍울 시 비인두암 필수 배제", rx: "세기조절방사선치료(IMRT)·항암화학요법" },
+      { name: "[암종 감별] 갑상선암·경부 전이성 림프절암", p: ["목 옆쪽(경부) 2주 이상 멍울", "쉰 목소리 2주 이상 지속"], s: [], img: ["결절", "석회화", "림프절 종대"], mk: ["Calc", "CEA"], em: false, onco: true, cancer: "갑상선암 · 경부 림프절 전이", dev: "1차: 경부 초음파·FNA(세침흡인·세척액 Tg/Calcitonin) / 정밀: 경부 CT", prep: "40세 이상에서 2주 이상 지속되는 무통성 측경부 멍울은 반드시 정밀검사", rx: "갑상선 전절제 및 측경부 림프절 곽청술" }
+    ],
+    "19. 안과": [
+      { name: "백내장·노안", p: ["백내장·황반변성 시야 왜곡"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 세극등현미경검사·시력/안압·안저검사", prep: "서서히 진행하는 안개 낀 듯한 시야 흐림 및 눈부심 확인", rx: "초음파 유화술 및 인공수정체 삽입술" },
+      { name: "급성 폐쇄각 녹내장 발작 응급군", p: ["복시·안압 상승 통증", "급격한 시력 저하·광시증"], s: [], img: [], mk: [], em: true, onco: false, dev: "1차: 안압측정·전방각경검사·시신경유두 OCT", prep: "심한 안통·두통·구역감과 불빛 주변 무지개 달무리 시 즉시 안과 응급실 내원", rx: "응급 안압하강제·레이저 홍채절개술" },
+      { name: "개방각 녹내장·정상안압 녹내장", p: ["비문증(날파리증)·시야 결손"], s: ["복시·안압 상승 통증"], img: [], mk: [], em: false, onco: false, dev: "1차: 자동시야검사·시신경섬유층 OCT·안압측정", prep: "초기 자각증상이 없어 건강검진 시신경유두 함몰 시 정밀검사 필수", rx: "안압하강 점안액·선택적 레이저 섬유주성형술" },
+      { name: "열공성 망막박리·유리체 출혈 응급군", p: ["급격한 시력 저하·광시증", "비문증(날파리증)·시야 결손"], s: [], img: [], mk: [], em: true, onco: false, dev: "1차: 산동 안저검사·광각안저촬영·안구 초음파", prep: "갑자기 날파리가 쏟아지듯 늘어나거나 커튼이 가린 듯 시야가 좁아지면 즉시 내원", rx: "레이저 광응고술·유리체절제술·공막돌륭술" },
+      { name: "나이관련 황반변성(건성/습성)·당뇨망막병증", p: ["백내장·황반변성 시야 왜곡", "급격한 시력 저하·광시증"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 빛간섭단층촬영(OCT)·형광안저혈관조영술(FAG/ICGA)", prep: "직선이 휘어져 보이거나 중심 시야가 어둡게 보일 때 즉시 평가", rx: "안구내 항혈관내피성장인자(Anti-VEGF) 주사·레이저" },
+      { name: "안구건조증·각결막염·익상편", p: ["안구 건조·충혈·이물감"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 세극등현미경·눈물막파괴시간(TBUT)·각막염색검사", prep: "콘택트렌즈 착용 이력 및 각막궤양 배제", rx: "인공눈물·디쿠아포솔·사이클로스포린 점안액" },
+      { name: "갑상선안병증·안와염", p: ["안구 돌출·눈꺼풀 종괴", "복시·안압 상승 통증"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 안구돌출계·안와 CT/MRI·갑상선기능 및 항체검사", prep: "시신경 압박(색각 저하·시력 감소) 유무 확인", rx: "정주 스테로이드·안와감압술·갑상선 조절" },
+      { name: "눈꺼풀 양성 낭종·다래끼(콩다래끼)", p: ["안구 돌출·눈꺼풀 종괴"], s: ["안구 건조·충혈·이물감"], img: ["낭종", "염증"], mk: [], em: false, onco: false, dev: "1차: 세극등현미경·눈꺼풀판 진찰", prep: "같은 자리에 반복 재발하고 속눈썹이 빠지며 궤양이 생기면 피지샘암 감별 필요", rx: "온찜질·항생제 연고·절개배농" },
+      { name: "[암종 감별] 맥락막 흑색종·망막모세포종(안구내 종양)", p: ["급격한 시력 저하·광시증", "비문증(날파리증)·시야 결손"], s: [], img: ["종괴"], mk: ["LDH", "AST_ALT"], em: false, onco: true, cancer: "맥락막 흑색종 · 안구내 종양", dev: "1차: 산동 안저검사·안구 초음파(B-scan)·안와 MRI / 정밀: 간 초음파/CT·PET-CT", prep: "맥락막 흑색종은 간 전이 선별(간기능·간영상)이 중요", rx: "근접 방사선치료(플라크)·양성자치료·안구적출술" },
+      { name: "[암종 감별] 눈꺼풀 피지샘암·기저세포암·안와 림프종", p: ["안구 돌출·눈꺼풀 종괴"], s: ["복시·안압 상승 통증"], img: ["종괴", "림프절 종대"], mk: ["B2MG", "LDH"], em: false, onco: true, cancer: "눈꺼풀 피지샘암 · 안와 림프종", dev: "1차: 눈꺼풀/결막 조직생검·안와 조영 MRI / 정밀: 전신 PET-CT", prep: "연어살색 결막 종괴(안와 림프종 의심) 또는 난치성 안검염 양상 시 생검 필수", rx: "광범위 절제·방사선치료·전신 항암/면역치료" }
+    ],
+    "20. 비뇨의학과": [
+      { name: "양성 전립선비대증(BPH)", p: ["배뇨곤란·잔뇨감", "야간 빈뇨·요실금"], s: ["골반·회음부 불편감 및 PSA 상승"], img: [], mk: ["PSA"], em: false, onco: false, dev: "1차: IPSS 증상점수·요속/잔뇨검사·경직장 전립선 초음파·PSA", prep: "전립선 용적 증가에 의해 PSA가 비암성으로 경계 상승할 수 있음", rx: "알파차단제(탐스로신 등)·5알파환원효소억제제·홀렙/경요도절제술" },
+      { name: "급·만성 전립선염·요로감염·방광염", p: ["배뇨곤란·잔뇨감", "골반·회음부 불편감 및 PSA 상승"], s: ["야간 빈뇨·요실금"], img: ["염증"], mk: ["PSA"], em: false, onco: false, dev: "1차: 소변검사·요배양·전립선액/정액 PCR·PSA 추적", prep: "급성 전립선염은 PSA를 일시적으로 크게 올릴 수 있으므로 염증 치료 후 재검 권장", rx: "항생제·알파차단제·소염진통제" },
+      { name: "요로결석(신장·요관 결석) 급성 산통군", p: ["옆구리 극심한 산통(결석 의심)", "무통성 혈뇨"], s: ["배뇨곤란·잔뇨감"], img: ["석회화", "확장"], mk: [], em: true, onco: false, dev: "1차: 비조영 복부·골반 CT·소변검사·신장 초음파", prep: "고열·오한 동반 시 폐쇄성 신우신염 응급 감압 필요", rx: "진통제·알파차단제(배출촉진)·체외충격파쇄석술(ESWL)·요관내시경" },
+      { name: "과민성 방광·복압성/절박성 요실금", p: ["야간 빈뇨·요실금"], s: ["배뇨곤란·잔뇨감"], img: [], mk: [], em: false, onco: false, dev: "1차: 배뇨일기·소변검사·잔뇨측정 / 정밀: 요역동학검사", prep: "카페인·수분 섭취 습관 및 골반저근 평가", rx: "항무스카린제·베타3작용제·골반저근운동·슬링수술" },
+      { name: "부고환염·고환염·정계정맥류·음낭수종", p: ["음낭 부종·고환 무통성 종괴"], s: [], img: ["낭종", "염증"], mk: [], em: true, onco: false, dev: "1차: 음낭 색도플러 초음파·소변검사", prep: "청소년·청년기 갑작스러운 극심한 고환 통증은 고환염전(6시간 골든타임) 응급 배제 필수", rx: "항생제·고환고정술(염전 시 응급)·정계정맥류 절제" },
+      { name: "단순 신낭종·신혈관근지방종(양성 신장병변)", p: ["무통성 혈뇨"], s: [], img: ["낭종"], mk: [], em: false, onco: false, dev: "1차: 신장 초음파·조영 복부 CT(Bosniak 분류)", prep: "Bosniak I~II 단순 낭종은 추적관찰, III~IV는 신세포암 감별 필요", rx: "정기 영상 추적·색전술(혈관근지방종 출혈 위험 시)" },
+      { name: "[암종 감별] 전립선암 정밀 감별군", p: ["골반·회음부 불편감 및 PSA 상승", "배뇨곤란·잔뇨감"], s: ["야간 빈뇨·요실금"], img: ["결절", "종괴"], mk: ["PSA"], em: false, onco: true, cancer: "전립선암", dev: "1차: 총 PSA·% Free PSA·직장수지검사·전립선 mpMRI / 정밀: MRI-초음파 융합 조직생검·골스캔", prep: "채혈 전 48시간 사정·자전거 자제, 생검 전 항응고제 중단 상담", rx: "근치적 전립선절제술·방사선치료·호르몬(ADT)·신규 항안드로겐제" },
+      { name: "[암종 감별] 방광암·요로상피암 정밀 감별군", p: ["무통성 혈뇨"], s: ["배뇨곤란·잔뇨감"], img: ["종괴", "벽 비후", "침윤"], mk: ["Hb"], em: false, onco: true, cancer: "방광암", dev: "1차: 방광경검사·요세포검사·CT 요로조영술(CTU) / 정밀: 경요도 방광종양절제술(TURBT)", prep: "40세 이상 흡연자의 통증 없는 육안적 혈뇨는 방광경 검사가 필수", rx: "TURBT·방광내 BCG/항암주입·근치적 방광절제·면역항암" },
+      { name: "[암종 감별] 신세포암(신장암) 비뇨의학과 감별군", p: ["무통성 혈뇨", "옆구리 극심한 산통(결석 의심)"], s: [], img: ["종괴", "조영증강", "침윤"], mk: ["Hb", "LDH"], em: false, onco: true, cancer: "신세포암", dev: "1차: 역동적 조영 신장 CT·흉부 CT / 정밀: 신장 MRI·골스캔", prep: "신정맥/하대정맥 혈전 침범 여부 확인", rx: "로봇/복강경 부분·근치적 신절제술·면역/표적항암" },
+      { name: "[암종 감별] 고환암(정상피종·비정상피종) 감별군", p: ["음낭 부종·고환 무통성 종괴"], s: [], img: ["종괴", "결절", "림프절 종대"], mk: ["AFP", "HCG", "LDH"], em: false, onco: true, cancer: "고환암", dev: "1차: 음낭 고주파 초음파·AFP·Beta-hCG·LDH / 정밀: 흉복부골반 조영 CT", prep: "경음낭 조직생검 금기 — 서혜부 근치적 절제 및 정자보존 사전 상담 필수", rx: "근치적 고환절제술·BEP 항암화학요법·방사선" }
+    ],
+    "21. 산부인과": [
+      { name: "자궁근종·자궁선근증", p: ["생리통 악화·생리불순", "골반통·비정상 질출혈"], s: ["하복부 팽만·난소 혹 의심"], img: ["종괴"], mk: ["CA125", "Hb"], em: false, onco: false, dev: "1차: 질식 골반 초음파·혈색소(Hb) / 정밀: 골반 MRI(자궁육종 감별 시)", prep: "월경과다로 인한 철결핍성 빈혈 동반 및 CA 125 경미 상승 가능성 확인", rx: "약물/호르몬루프(미레나)·자궁근종절제술·자궁동맥색전술" },
+      { name: "자궁내막증·난소 자궁내막종", p: ["생리통 악화·생리불순", "골반통·비정상 질출혈"], s: [], img: ["낭종"], mk: ["CA125", "HE4"], em: false, onco: false, dev: "1차: 질식 골반 초음파·CA 125·HE4(ROMA 지수)", prep: "자궁내막증은 CA 125를 올리지만 HE4는 대개 정상 범위를 유지함", rx: "디에노게스트·경구피임제·복강경 낭종절제술" },
+      { name: "기능성 난소낭종·다낭성 난소증후군(PCOS)", p: ["생리통 악화·생리불순"], s: ["하복부 팽만·난소 혹 의심"], img: ["낭종"], mk: [], em: false, onco: false, dev: "1차: 골반 초음파·여성호르몬(LH/FSH/테스토스테론/AMH)", prep: "단순 낭종은 2~3개월 후 배란기 이후 초음파 재확인 권장", rx: "주기조절 호르몬제·대사관리·경과관찰" },
+      { name: "난소낭종 염전·자궁외임신 급성 골반통 응급군", p: ["골반통·비정상 질출혈"], s: [], img: ["낭종"], mk: ["HCG", "Hb"], em: true, onco: false, dev: "1차: 소변/혈청 Beta-hCG·질식 초음파·색도플러", prep: "가임기 여성의 갑작스러운 극심한 하복부 통증·질출혈 시 임신반응검사 최우선", rx: "응급 복강경 수술·메토트렉세이트(자궁외임신 약물요법)" },
+      { name: "골반염증성 질환(PID)·질염·자궁경부염", p: ["골반통·비정상 질출혈", "성교 후 출혈·질 분비물 이상"], s: [], img: ["염증"], mk: ["CA125"], em: false, onco: false, dev: "1차: 질분비물 PCR·골반 진찰·골반 초음파", prep: "급성 골반염 시 CA 125가 일시 상승할 수 있음", rx: "광범위 항생제 치료" },
+      { name: "폐경기 증후군·위축성 질염·자궁내막 용종", p: ["폐경 후 질출혈", "폐경기 홍조·질 분비물 이상"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 질식 초음파(자궁내막 두께 측정)·자궁내막 조직검사/자궁경", prep: "폐경 후 단 한 번의 질출혈이라도 자궁내막암 배제를 위한 조직확인 필수", rx: "국소 에스트로겐·자궁경 용종절제술" },
+      { name: "자궁경부 상피내종양(CIN)·고위험 HPV 감염", p: ["성교 후 출혈·질 분비물 이상"], s: [], img: [], mk: ["SCC"], em: false, onco: false, dev: "1차: 자궁경부 세포검사(Pap)·HPV 유전자형·질확대경 조준 생검", prep: "CIN 2~3단계 시 원추절제술로 침윤암 진행 예방", rx: "정기 추적·자궁경부 원추절제술" },
+      { name: "[암종 감별] 상피성 난소암·난관암·복막암", p: ["하복부 팽만·난소 혹 의심", "복수 의심 급격한 복부 둘레 증가"], s: ["골반통·비정상 질출혈"], img: ["종괴", "낭종", "림프절 종대", "침윤"], mk: ["CA125", "HE4"], em: false, onco: true, cancer: "난소암 · 복막암", dev: "1차: 골반 초음파·CA 125+HE4(ROMA) / 정밀: 골반 MRI·흉복부 CT·PET-CT·BRCA 유전자검사", prep: "초음파상 고형부·유두상 돌기·격벽 비후·복수 동반 시 정밀 병기검사 필수", rx: "종양감축술·백금/탁산계 항암·PARP 억제제 유지요법" },
+      { name: "[암종 감별] 자궁내막암 정밀 감별군", p: ["폐경 후 질출혈", "골반통·비정상 질출혈"], s: [], img: ["벽 비후", "종괴", "침윤"], mk: ["CA125", "HE4"], em: false, onco: true, cancer: "자궁내막암", dev: "1차: 질식 초음파·자궁내막 조직생검 / 정밀: 골반 조영 MRI·흉복부 CT·PET-CT", prep: "비만·당뇨·무배란·폐경 후 질출혈 위험인자 확인", rx: "전자궁절제술·양측 난소난관절제·림프절 평가·호르몬/면역/항암치료" },
+      { name: "[암종 감별] 침윤성 자궁경부암 정밀 감별군", p: ["성교 후 출혈·질 분비물 이상", "폐경 후 질출혈"], s: ["골반통·비정상 질출혈"], img: ["종괴", "침윤", "림프절 종대"], mk: ["SCC", "CEA"], em: false, onco: true, cancer: "자궁경부암", dev: "1차: 자궁경부 펀치 조직생검·SCC 항원 / 정밀: 골반 MRI·전신 PET-CT·방광/직장경", prep: "초기에는 무증상일 수 있으며 성교 후 출혈·악취 분비물 시 즉시 생검", rx: "광범위 자궁절제술·동시 항암방사선치료(CCRT)" }
+    ],
+    "22. 소아청소년과": [
+      { name: "소아 급성 인두편도염·수족구·돌발진(발진성 열병)", p: ["소아 고열·발진"], s: ["소아 구토·설사·복통"], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 인후 도말/신속항원·혈액염증지표", prep: "탈수 징후(소변량 감소·입술 마름) 및 열성경련 여부 확인", rx: "해열제·수분 보충·항생제(세균성 인두염 시)" },
+      { name: "가와사키병(소아 급성 열성 혈관염 주의군)", p: ["소아 고열·발진"], s: [], img: ["염증"], mk: ["AST_ALT"], em: true, onco: false, dev: "1차: 혈액염증/간수치/혈소판·심장초음파(관상동맥류 선별)", prep: "5일 이상 지속 고열 + 결막충혈·딸기혀·발진·손발부종 시 조기 심초음파 필수", rx: "정주 면역글로불린(IVIG)·아스피린" },
+      { name: "소아 급성 위장관염·장중첩증(응급 감별 포함)", p: ["소아 구토·설사·복통"], s: ["소아 고열·발진"], img: ["염증"], mk: [], em: true, onco: false, dev: "1차: 복부 초음파(영유아 주기적 자지러짐·혈변 시 장중첩증 배제)", prep: "영유아가 15~20분 간격으로 다리를 배로 끌어당기며 울면 즉시 응급실 내원", rx: "경구/정주 수액·공기/수압 정복술(장중첩증 시)" },
+      { name: "소아 천식·모세기관지염·크룹(급성 폐쇄성 후두염)", p: ["소아 만성 기침·아토피"], s: ["소아 고열·발진"], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 흉부/경부 X-ray·산소포화도·폐기능(학동기)", prep: "컹컹거리는 개 짖는 듯한 기침과 흡기 시 쌕쌕거림(협착음) 확인", rx: "네뷸라이저 흡입치료·스테로이드·기관지확장제" },
+      { name: "소아 아토피 피부염·식품 알레르기", p: ["소아 만성 기침·아토피"], s: ["소아 구토·설사·복통"], img: [], mk: [], em: false, onco: false, dev: "1차: 혈청 특이 IgE(ImmunoCAP)·경구식품유발검사", prep: "아나필락시스 이력 시 자가주사용 에피네프린 처방 확인", rx: "보습제·국소 항염증제·알레르겐 회피" },
+      { name: "저신장·성장호르몬 결핍·성조숙증", p: ["성장 부진·성조숙증 상담"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 골연령 X-ray(좌측 손목)·성장호르몬/성호르몬 자극검사·뇌하수체 MRI", prep: "여아 만 8세 이전 유방발달, 남아 만 9세 이전 고환 커짐 시 조기 평가", rx: "성선자극호르몬방출호르몬 작용제(GnRHa)·성장호르몬 치료" },
+      { name: "소아 철결핍성 빈혈·열성 경련", p: ["소아 원인 불명 멍·창백·림프절 비대"], s: ["소아 고열·발진"], img: [], mk: ["Hb"], em: false, onco: false, dev: "1차: CBC·페리틴·망상적혈구", prep: "생후 6~24개월 이유식 지연 및 생우유 과다 섭취 여부 확인", rx: "소아용 철분제 보충·열성경련 대처 교육" },
+      { name: "[암종 감별] 소아 급성 백혈병(ALL/AML)·림프종", p: ["소아 원인 불명 멍·창백·림프절 비대", "소아 고열·발진"], s: ["소아 구토·설사·복통"], img: ["림프절 종대"], mk: ["Hb", "LDH"], em: true, onco: true, cancer: "소아 급성 백혈병 · 림프종", dev: "1차: CBC·말초혈액도말 / 정밀: 골수검사·유세포·염색체·림프절 생검", prep: "창백함·설명되지 않는 멍/출혈·다리 통증(절뚝거림)·림프절 종대 동반 시 즉시 혈액검사", rx: "소아혈액종양 항암프로토콜·표적/면역치료·조혈모세포이식" },
+      { name: "[암종 감별] 신경모세포종·윌름스종양(소아 복부 종괴)", p: ["소아 구토·설사·복통", "소아 원인 불명 멍·창백·림프절 비대"], s: [], img: ["종괴", "석회화"], mk: ["NSE", "LDH"], em: false, onco: true, cancer: "신경모세포종 · 윌름스종양", dev: "1차: 복부 초음파·소변 VMA/HVA·NSE / 정밀: 복부/흉부 CT·MIBG 스캔·골수검사", prep: "목욕 중 배에서 단단한 덩어리가 만져질 때 절대 세게 누르지 말고 즉시 소아과 진료", rx: "소아외과 종양절제·항암·방사선·자가조혈모세포이식" },
+      { name: "[암종 감별] 소아 뇌종양(수모세포종·교종) 감별군", p: ["소아 두통·시력/보행 변화"], s: ["소아 구토·설사·복통"], img: ["종괴", "조영증강"], mk: [], em: false, onco: true, cancer: "소아 뇌종양", dev: "1차: 조영증강 뇌 MRI·안저검사(유두부종 확인)", prep: "아침에 일어나자마자 구토하고 두통이 호전되거나 비틀거림·사시 발생 시 조기 뇌 MRI 필수", rx: "소아신경외과 절제술·방사선·항암 다학제 치료" }
+    ],
+    "23. 정신건강의학과": [
+      { name: "주요우울장애·지속성 우울장애", p: ["우울감·무기력 지속", "식욕·체중 급변 동반 정서 저하"], s: ["불면증·수면리듬 붕괴"], img: [], mk: [], em: false, onco: false, dev: "1차: 우울척도(PHQ-9)·갑상선기능검사(기질적 원인 배제)", prep: "2주 이상 거의 매일 지속되는 우울감·흥미 상실 및 자살 사고 유무 평가", rx: "SSRI/SNRI 항우울제·인지행동치료" },
+      { name: "공황장애·범불안장애", p: ["불안·공황 발작(심계항진)"], s: ["불면증·수면리듬 붕괴"], img: [], mk: [], em: false, onco: false, dev: "1차: 심전도·갑상선기능검사(심장·내분비 질환 배제 후 확진)·불안척도", prep: "갑작스러운 죽을 것 같은 공포와 두근거림·과호흡 발작 빈도 기록", rx: "SSRI·단기 항불안제·인지행동 및 호흡훈련" },
+      { name: "만성 불면장애·일주기 리듬 수면장애", p: ["불면증·수면리듬 붕괴"], s: ["우울감·무기력 지속"], img: [], mk: [], em: false, onco: false, dev: "1차: 수면일기·수면다원검사(수면무호흡·하지불안증후군 감별)", prep: "카페인·야간 스마트폰·수면제 자가복용 습관 점검", rx: "불면증 인지행동치료(CBT-I)·멜라토닌/수면조절제" },
+      { name: "양극성 정동장애(조울증)", p: ["우울감·무기력 지속", "불면증·수면리듬 붕괴"], s: ["불안·공황 발작(심계항진)"], img: [], mk: [], em: false, onco: false, dev: "1차: 기분장애 설문(MDQ)·정신건강의학과 심층 면담", prep: "잠을 거의 안 자도 피곤하지 않고 말과 활동이 급증했던 삽화 유무 확인", rx: "기분안정제(리튬·발프로산·라모트리진)·비정형 항정신병약" },
+      { name: "성인 ADHD·집중력 및 실행기능 장애", p: ["기억력 저하·집중력 장애"], s: ["불면증·수면리듬 붕괴"], img: [], mk: [], em: false, onco: false, dev: "1차: 종합주의력검사(CAT)·성인 ADHD 자가보고척도", prep: "아동기부터 이어진 부주의·충동성·과제 미루기 패턴 확인", rx: "메틸페니데이트·아토목세틴·행동코칭" },
+      { name: "외상 후 스트레스 장애(PTSD)·적응장애", p: ["불안·공황 발작(심계항진)", "중증질환 진단 후 스트레스·불안"], s: ["불면증·수면리듬 붕괴"], img: [], mk: [], em: false, onco: false, dev: "1차: 외상 사건 평가·정신건강 심층 상담", prep: "악몽·과각성·회피 반응 지속 기간 확인", rx: "트라우마 초점 심리치료·SSRI" },
+      { name: "강박장애(OCD)", p: ["불안·공황 발작(심계항진)"], s: ["기억력 저하·집중력 장애"], img: [], mk: [], em: false, onco: false, dev: "1차: 예일-브라운 강박척도(Y-BOCS)", prep: "반복적 강박사고와 확인·세척 행동으로 인한 일상 지장 시간 평가", rx: "고용량 SSRI·노출 및 반응방지 치료(ERP)" },
+      { name: "신체증상장애·건강염려증", p: ["불안·공황 발작(심계항진)", "중증질환 진단 후 스트레스·불안"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 의학적 정밀검사 정상 확인 후 정신건강의학과 협진", prep: "반복 검사에도 풀리지 않는 신체 증상 몰두 및 불안 조절", rx: "정신치료·항우울/항불안 약물" },
+      { name: "정신종양학(암 진단·치료 과정 우울·불안·섬망 관리)", p: ["중증질환 진단 후 스트레스·불안", "식욕·체중 급변 동반 정서 저하"], s: ["불면증·수면리듬 붕괴"], img: [], mk: [], em: false, onco: false, dev: "1차: 디스트레스 온도계·약물 상호작용 검토(타목시펜 등 CYP2D6 간섭 주의)", prep: "복용 중인 항암제·호르몬제 목록 지참 필수", rx: "안전한 항우울/항불안제 선택·지지정신치료" },
+      { name: "기질성 뇌병변·내분비 이상 감별형 급성 정서/인지 변화", p: ["기억력 저하·집중력 장애", "식욕·체중 급변 동반 정서 저하"], s: [], img: ["종괴"], mk: [], em: false, onco: false, dev: "1차: 뇌 MRI·갑상선·비타민B12·전해질 선별", prep: "고령에서 갑자기 시작된 인격·인지·기분 급변 시 전두엽 병변 등 기질적 원인 배제", rx: "기질적 원인 치료 병행" }
+    ],
+    "24. 치과·구강악안면외과": [
+      { name: "치아우식증(충치)·치수염·치근단 농양", p: ["치통·잇몸 출혈 및 부종"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 파노라마 X-ray·치근단 X-ray·치수생활력검사", prep: "안면부 심한 부종·발열·삼킴곤란(루드비히 앙기나 의심) 시 응급 절개배농 필요", rx: "신경치료(근관치료)·보존수복·항생제·절개배농" },
+      { name: "만성 치주염·치은염", p: ["치통·잇몸 출혈 및 부종", "원인 불명 치아 흔들림·턱 감각 이상"], s: [], img: ["골용해"], mk: [], em: false, onco: false, dev: "1차: 치주낭 측정·파노라마 X-ray", prep: "당뇨병 조절 상태 및 골다공증 주사/약물(MRONJ 위험) 복용 이력 고지 필수", rx: "스케일링·치근활택술·치주수술" },
+      { name: "매복 사랑니·지치주위염", p: ["사랑니 통증·임플란트 상담", "치통·잇몸 출혈 및 부종"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 파노라마 X-ray / 정밀: 치과용 CBCT(하치조신경관 근접 평가)", prep: "발치 전 항혈전제·골다공증 약물 확인", rx: "매복치 발치술·소염항생제" },
+      { name: "턱관절 장애(TMD)·저작근 근막통증", p: ["턱관절 통증·개구 장애"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 파노라마 X-ray·턱관절 CBCT / 정밀: 턱관절 MRI(디스크 변위 확인)", prep: "이악물기·이갈이 습관 및 개구량(손가락 3개 진입 여부) 확인", rx: "교합안정장치(스플린트)·물리치료·보툴리눔독소 주사" },
+      { name: "임플란트·상악동 거상술 및 골이식 상담", p: ["사랑니 통증·임플란트 상담"], s: [], img: [], mk: [], em: false, onco: false, dev: "1차: 치과용 3D CBCT(잔존 치조골 폭·높이 및 상악동 병변 평가)", prep: "전신질환(당뇨·골다공증·항응고제·흡연) 사전 점검", rx: "임플란트 식립·골유도재생술" },
+      { name: "재발성 아프타성 구내염·구강 편평태선", p: ["구강 내 2주 이상 안 낫는 궤양·백반"], s: [], img: ["염증"], mk: [], em: false, onco: false, dev: "1차: 구강 내 시진·촉진 / 정밀: 2주 이상 지속 백반·홍반·궤양 시 절개 생검", prep: "일반 구내염은 1~2주 내 치유되므로 2주 초과 시 구강암 감별 조직검사 필수", rx: "국소 스테로이드 가글/연고·조직생검" },
+      { name: "치성 낭종·법랑모세포종(턱뼈 양성 종양)", p: ["원인 불명 치아 흔들림·턱 감각 이상"], s: ["치통·잇몸 출혈 및 부종"], img: ["낭종", "골용해"], mk: [], em: false, onco: false, dev: "1차: 파노라마 X-ray·CBCT / 정밀: 조직생검", prep: "하악골 팽륜 및 특정 부위 치아 다발 흔들림 시 방사선 촬영 필수", rx: "낭종 적출술·조대술·턱뼈 재건술" },
+      { name: "약물 관련 턱뼈괴사(MRONJ)·방사선 골괴사", p: ["치통·잇몸 출혈 및 부종", "원인 불명 치아 흔들림·턱 감각 이상"], s: [], img: ["골용해"], mk: [], em: false, onco: false, dev: "1차: CBCT·골스캔·골다공증/암 골전이 주사 이력 확인", prep: "데노수맙(프롤리아/엑스지바)·비스포스포네이트 투여 이력 반드시 고지", rx: "보존적 소독·항생제·부골절제술" },
+      { name: "[암종 감별] 설암·구강저암·협점막암(구강 편평상피암)", p: ["구강 내 2주 이상 안 낫는 궤양·백반", "혀·볼 점막 단단한 덩어리·출혈"], s: [], img: ["종괴", "침윤", "림프절 종대"], mk: ["SCC", "CEA"], em: false, onco: true, cancer: "설암 · 구강암", dev: "1차: 구강 병변 조직생검 / 정밀: 경부 조영 CT·MRI·전신 PET-CT", prep: "2주 이상 안 낫는 혀·잇몸 궤양, 단단한 덩어리, 만성 흡연·음주력 시 즉시 조직생검", rx: "광범위 절제술·경부림프절곽청술·유리피판 재건·방사선/항암" },
+      { name: "[암종 감별] 상악동암·하악골 악성종양·타액선암", p: ["원인 불명 치아 흔들림·턱 감각 이상", "혀·볼 점막 단단한 덩어리·출혈"], s: ["턱관절 통증·개구 장애"], img: ["종괴", "골용해", "침윤"], mk: ["SCC"], em: false, onco: true, cancer: "상악동암 · 악골 악성종양 · 소타액선암", dev: "1차: CBCT·조영 안면/경부 CT·MRI·조직생검 / 정밀: 전신 PET-CT", prep: "원인 모를 윗어금니 흔들림, 아랫입술/턱 감각 마비(Numb chin sign) 시 정밀 영상 필수", rx: "상악/하악 절제 및 재건술·방사선·항암 다학제 치료" }
+    ]
+  };
+
+  // 24개 진료과별 10개씩(총 240개) 세부질환 데이터를 표준 ITEMS 포맷으로 확장
+  const ITEMS = [];
+  Object.entries(DEPT_DISEASE_SPECS).forEach(([deptName, list]) => {
+    list.forEach((d, idx) => {
+      let gender = "전체";
+      if (deptName === "21. 산부인과" || d.name.includes("유방암") || d.name.includes("섬유선종")) gender = "여성";
+      if (d.name.includes("전립선") || d.name.includes("고환") || d.name.includes("부고환")) gender = "남성";
+
+      let enrichKey = null;
+      if (d.onco) {
+        if (d.name.includes("폐암") || d.name.includes("소세포폐암") || d.name.includes("흉막중피종")) enrichKey = "onco_lung";
+        else if (d.name.includes("간세포암") || d.name.includes("췌장암") || d.name.includes("담도암")) enrichKey = "onco_liver_pancreas_biliary";
+        else if (d.name.includes("위암") || d.name.includes("대장") || d.name.includes("식도암")) enrichKey = "onco_gi_stomach_colon";
+        else if (d.name.includes("유방암")) enrichKey = "onco_breast";
+        else if (d.name.includes("난소암") || d.name.includes("자궁내막암") || d.name.includes("자궁경부암")) enrichKey = "onco_gyn_ovary_uterus";
+        else if (d.name.includes("전립선암") || d.name.includes("방광암") || d.name.includes("신세포암") || d.name.includes("요로상피암")) enrichKey = "onco_prostate_uro";
+        else if (d.name.includes("고환암")) enrichKey = "onco_testicular_germcell";
+        else if (d.name.includes("갑상선") || d.name.includes("후두암") || d.name.includes("비인두암") || d.name.includes("설암") || d.name.includes("상악동암")) enrichKey = "onco_thyroid_headneck";
+        else if (d.name.includes("림프종") || d.name.includes("다발골수종") || d.name.includes("백혈병") || d.name.includes("골수형성이상")) enrichKey = "onco_hematologic_lymphoma";
+        else if (d.name.includes("흑색종") || d.name.includes("골육종") || d.name.includes("연부조직육종") || d.name.includes("전이성 골종양") || d.name.includes("기저세포암") || d.name.includes("광선각화증")) enrichKey = "onco_melanoma_sarcoma";
+        else if (d.name.includes("뇌종양") || d.name.includes("척수 종양") || d.name.includes("수막종") || d.name.includes("갈색세포종")) enrichKey = "onco_brain_adrenal";
+      }
+
+      ITEMS.push({
+        id: `dept_${deptName.split(".")[0].trim()}_${idx + 1}`,
+        enrichKey,
+        name: d.name,
+        dept: deptName,
+        gender,
+        ageMatch: d.onco ? ["40~50대", "60대 이상"] : ["20~30대", "40~50대", "60대 이상"],
+        durationMatch: d.em ? ["급성(3일 이내)"] : (d.onco ? ["아급성(1~3주)", "만성(4주 이상)"] : ["급성(3일 이내)", "아급성(1~3주)", "만성(4주 이상)"]),
+        primarySymptoms: d.p,
+        secondarySymptoms: d.s || [],
+        imagingKeywords: d.img || [],
+        markerKeys: d.mk || [],
+        emergency: !!d.em,
+        oncology: !!d.onco,
+        cancerType: d.cancer || "",
+        selfCheck: `${d.name} 감별을 위해 주증상(${d.p.join(", ")})과 지속 기간, 경고 소견 동반 여부를 확인하세요.`,
+        devices: d.dev,
+        prep: d.prep,
+        markerNote: (d.mk && d.mk.length) ? `연관 핵심 지표: ${d.mk.join(", ")} — 비암성 위양성 요인과 교차 해석 필요` : "기본 혈액·염증 및 영상 소견 중심 감별",
+        rxInfo: `참고 치료·관리 계열: ${d.rx}`
+      });
+    });
+  });
+
+  // 4. 18개 핵심 지표 참고치 및 비암성 특이성 주의 DB
+  const MARKER_META = {
+    CEA: { name: "CEA", targetCancer: "대장암·위암·폐암·유방암", ref: "~5.0 ng/mL", findings: "선암 계열 및 전이·재발 모니터링", nonCancer: "흡연, 위장염, 간염, 기관지염, 췌장염 상승 가능" },
+    CA19_9: { name: "CA 19-9", targetCancer: "췌장암·담도암·위암", ref: "~37 U/mL", findings: "췌담도계 종양 정합 참고", nonCancer: "담석, 담관염, 간염, 폐쇄성 황달 시 현저 상승 가능" },
+    AFP: { name: "AFP", targetCancer: "간세포암·고환/생식세포종양", ref: "~10 ng/mL", findings: "원발성 간암 및 생식세포종양 추적", nonCancer: "만성 간염 활동기, 간경변 재생결절, 임신 시 상승 가능" },
+    PIVKA: { name: "PIVKA-II", targetCancer: "간세포암(HCC)", ref: "~40 mAU/mL", findings: "AFP 음성이어도 간세포암 보완 검출", nonCancer: "비타민 K 결핍, 와파린 복용, 폐쇄성 황달 시 상승 가능" },
+    CA15_3: { name: "CA 15-3", targetCancer: "유방암", ref: "~30 U/mL", findings: "유방 병변 진행·전이 참고", nonCancer: "양성 유방질환, 간질환, 자가면역질환 경미 상승 가능" },
+    CA125: { name: "CA 125", targetCancer: "난소암·자궁내막암", ref: "~35 U/mL", findings: "상피성 난소·복막 병변 참고", nonCancer: "생리 기간, 자궁내막증, 근종, 골반염, 복수 시 상승 가능" },
+    HE4: { name: "HE4", targetCancer: "난소암·자궁내막암", ref: "폐경전 ~70 / 후 ~140 pmol/L", findings: "CA 125와 병행 시 난소암 특이도 보완", nonCancer: "신장 기능 저하(만성콩팥병) 시 상승 가능" },
+    SCC: { name: "SCC 항원", targetCancer: "자궁경부암·식도암·폐편평상피암", ref: "~1.5 ng/mL", findings: "편평상피세포암 계열 참고", nonCancer: "건선·습진 등 광범위 피부염, 신부전, 폐렴 시 상승 가능" },
+    PSA: { name: "PSA", targetCancer: "전립선암", ref: "~4.0 ng/mL", findings: "전립선 선별 및 생검 판단 기준", nonCancer: "전립선비대증, 전립선염, 요로감염, 사정 직후 상승 가능" },
+    CYFRA: { name: "CYFRA 21-1", targetCancer: "비소세포폐암(특히 편평상피)", ref: "~3.3 ng/mL", findings: "폐 결절·종괴 감별 보조", nonCancer: "간경변, 신부전, 양성 폐렴·간질성 폐질환 상승 가능" },
+    NSE: { name: "NSE", targetCancer: "소세포폐암·신경내분비종양", ref: "~16.3 ng/mL", findings: "소세포폐암 및 신경내분비계 참고", nonCancer: "채혈 용혈(혈구 파괴) 시 위양성 빈번, 양성 폐질환" },
+    Calc: { name: "Calcitonin", targetCancer: "갑상선 수질암", ref: "~10 pg/mL", findings: "갑상선 C세포 유래 수질암 특이 지표", nonCancer: "만성신부전, 고칼슘혈증, 양성 C세포 증식 시 상승 가능" },
+    B2MG: { name: "Beta-2 MG", targetCancer: "악성 림프종·다발골수종", ref: "~2.4 mg/L", findings: "림프구계 종양 종양부하·병기 평가", nonCancer: "신장 사구체여과율 저하, 만성 바이러스 감염 상승 가능" },
+    LDH: { name: "LDH", targetCancer: "림프종·고환암·흑색종·육종", ref: "~250 IU/L", findings: "세포 회전율·조직 파괴 및 예후 참고", nonCancer: "용혈, 간염, 심근/근육 손상, 격렬한 운동 후 상승 가능" },
+    HCG: { name: "Beta-hCG", targetCancer: "고환암·융모성종양", ref: "남성 ~2 / 비임신 ~5 mIU/mL", findings: "생식세포종양 진단·병기·치료반응 평가", nonCancer: "임신, 일부 뇌하수체·위장관 종양에서 상승 가능" },
+    Meta: { name: "메타네프린", targetCancer: "부신종양·갈색세포종", ref: "정상 상한 1.0배 이내", findings: "카테콜라민 분비 부신종양 확진 선행 지표", nonCancer: "심한 스트레스, 삼환계 항우울제 등 약물 간섭 가능" },
+    Hb: { name: "혈색소(Hb)", targetCancer: "위장관암·혈액암 연관 빈혈", ref: "12.0~17.0 g/dL", findings: "만성 잠혈 실혈 및 골수 침범 평가", nonCancer: "월경 과다, 철결핍, 영양 결핍 등 양성 빈혈 구분 필요" },
+    AST_ALT: { name: "AST/ALT", targetCancer: "간·담도암 및 간 전이 평가", ref: "~40 IU/L", findings: "간세포 손상 및 담도 폐쇄 동반 평가", nonCancer: "지방간, 음주, 약물·건강기능식품 복용 후 상승 가능" }
+  };
+
+  const state = {
+    gender: "미지정",
+    ageGroup: "20~30대",
+    duration: "급성(3일 이내)",
+    dept: DEPARTMENTS[0],
+    contexts: new Set(),
+    primary: [],
+    secondary: [],
+    auxValues: {},         // 분석 보조 자료 수치 (key -> number)
+    secondaryRelations: new Set(), // 2차 관계 자료 체크 집합
+    filterText: "",
+    candidates: [],
+    selectedCandidateId: null,
+    emergencyActive: false,
+    emergencyReasons: [],
+    oncoEscalationActive: false,
+    oncoEscalationReasons: [],
+    structuredInputs: null,
+    lastSummary: "",
+    mediaStream: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function initUI() {
+    $("deptSelect").innerHTML = DEPARTMENTS.map((d) => `<option value="${d}">${d}</option>`).join("");
+    $("contextChecks").innerHTML = CONTEXT_GROUPS.map((g) => `
+      <div style="margin-top:7px; padding:7px 9px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+        <div style="font-size:0.76rem; font-weight:700; color:#334155; margin-bottom:5px;">${g.title}</div>
+        <div class="check-grid" style="margin-top:0;">
+          ${g.items.map((c) => `<label class="check-pill" style="background:#fff;"><input type="checkbox" data-ctx="${c.id}" /> ${c.label}</label>`).join("")}
+        </div>
+      </div>
+    `).join("");
+    if (window.location.protocol === "file:" || window.location.protocol === "content:" || !window.isSecureContext) {
+      const notice = $("chromeLocalNotice");
+      if (notice) notice.style.display = "block";
+    }
+    renderSymptomPools();
+    renderMarkerTable(new Set(), new Set());
+    updateGuidePreview();
+    bindEvents();
+  }
+
+  function getActiveSymptomList() {
+    const basePool = state.dept === DEPARTMENTS[0]
+      ? ALL_SYMPTOMS
+      : (DEPT_SYMPTOM_MAP[state.dept] || ALL_SYMPTOMS);
+    const q = state.filterText.trim().toLowerCase();
+    return basePool.filter((s) => !q || s.toLowerCase().includes(q));
+  }
+
+  function renderSymptomPools() {
+    const filtered = getActiveSymptomList();
+    $("poolCountLabel").textContent = state.dept === DEPARTMENTS[0]
+      ? `전체 24개과 ${ALL_SYMPTOMS.length}개 증상`
+      : `${state.dept} 주요 증상 ${filtered.length}개`;
+
+    $("primaryChips").innerHTML = state.primary
+      .map((s) => `<span class="chip">${s} <button type="button" data-del-primary="${s}">×</button></span>`)
+      .join("") || `<span class="muted">선택된 주증상 없음</span>`;
+
+    $("secondaryChips").innerHTML = state.secondary
+      .map((s) => `<span class="chip">${s} <button type="button" data-del-secondary="${s}">×</button></span>`)
+      .join("") || `<span class="muted">선택된 부증상 없음</span>`;
+
+    $("primaryPool").innerHTML = filtered.map((s) => {
+      const checked = state.primary.includes(s);
+      const disabled = !checked && (state.secondary.includes(s) || state.primary.length >= 3);
+      return `<label class="check-pill" style="${disabled ? "opacity:0.45;" : ""}">
+        <input type="checkbox" data-p-sym="${s}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} /> ${s}
+      </label>`;
+    }).join("");
+
+    $("secondaryPool").innerHTML = filtered.map((s) => {
+      const checked = state.secondary.includes(s);
+      const disabled = !checked && (state.primary.includes(s) || state.secondary.length >= 3);
+      return `<label class="check-pill" style="${disabled ? "opacity:0.45;" : ""}">
+        <input type="checkbox" data-s-sym="${s}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} /> ${s}
+      </label>`;
+    }).join("");
+  }
+
+  async function openWebcam() {
+    $("webcamStage").style.display = "block";
+    $("webcamError").textContent = "";
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("실시간 웹캠 API를 지원하지 않는 환경입니다. 상단 [카메라 바로 촬영 (스마트폰)] 또는 [앨범/파일 이미지 선택]을 눌러주세요.");
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false
+      });
+      state.mediaStream = stream;
+      $("webcamVideo").srcObject = stream;
+    } catch (err) {
+      $("webcamError").textContent = `웹캠 안내: ${err.message}`;
+    }
+  }
+
+  function closeWebcam() {
+    if (state.mediaStream) {
+      state.mediaStream.getTracks().forEach((t) => t.stop());
+      state.mediaStream = null;
+    }
+    $("webcamVideo").srcObject = null;
+    $("webcamStage").style.display = "none";
+  }
+
+  // 이미지 OCR 전처리(관심 영역 크롭 확대 + 그레이스케일 대비 강조) 후 로컬 Tesseract.js 실행
+  async function runLocalOcrAndAutoFill(dataUrl) {
+    state.lastImageDataUrl = dataUrl;
+    $("cropControls").style.display = "block";
+    const banner = $("ocrProgressBanner");
+    banner.style.display = "block";
+    banner.style.background = "#eff6ff";
+    banner.style.borderColor = "#93c5fd";
+    banner.style.color = "#1e40af";
+    banner.textContent = "촬영 이미지에서 검사 수치와 판독 소견을 자동 인식(OCR)하는 중입니다...";
+
+    try {
+      if (typeof Tesseract === "undefined") {
+        throw new Error("오프라인 상태라 자동 문자 인식 모듈을 불러오지 못했습니다. 아래 텍스트 칸에 직접 입력 후 반영 버튼을 눌러주세요.");
+      }
+
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = rej;
+      });
+
+      const presetKey = $("guideFramePreset")?.value || "wide_pair";
+      const spec = GUIDE_FRAME_SPECS[presetKey] || GUIDE_FRAME_SPECS.wide_pair;
+      const ratio = parseFloat($("cropZoomSelect")?.value || String(spec.wRatio));
+      const hRatio = spec.hRatio || ratio * 0.65;
+      const xCenter = parseFloat($("cropXSelect")?.value || String(spec.xCenter));
+      const yCenter = parseFloat($("cropYSelect")?.value || $("guideFrameY")?.value || "0.42");
+      const filterMode = $("ocrFilterMode")?.value || "soft";
+
+      const cropW = Math.max(120, Math.round(img.width * ratio));
+      const cropH = Math.max(80, Math.round(img.height * hRatio));
+      const sx = Math.max(0, Math.min(img.width - cropW, Math.round(img.width * xCenter - cropW * 0.5)));
+      const sy = Math.max(0, Math.min(img.height - cropH, Math.round(img.height * yCenter - cropH * 0.5)));
+
+      const prepCanvas = document.createElement("canvas");
+      const targetW = 1800;
+      const scale = targetW / cropW;
+      prepCanvas.width = targetW;
+      prepCanvas.height = Math.max(100, Math.round(cropH * scale));
+      const pctx = prepCanvas.getContext("2d");
+      pctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, prepCanvas.width, prepCanvas.height);
+
+      const imgData = pctx.getImageData(0, 0, prepCanvas.width, prepCanvas.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        let outVal = gray;
+        if (filterMode === "soft") {
+          // 대비를 1.45배 완만하게 늘려 획을 끊지 않으면서 글씨 선명도만 높임
+          outVal = Math.max(0, Math.min(255, Math.round((gray - 128) * 1.45 + 128)));
+        } else if (filterMode === "hard") {
+          outVal = gray > 155 ? 255 : (gray < 95 ? 0 : gray);
+        }
+        d[i] = d[i + 1] = d[i + 2] = outVal;
+      }
+      pctx.putImageData(imgData, 0, 0);
+      const pv = $("cropPreviewCanvas");
+      if (pv) {
+        pv.style.display = "block";
+        $("cropPreviewLabel").style.display = "block";
+        pv.width = prepCanvas.width;
+        pv.height = prepCanvas.height;
+        pv.getContext("2d").drawImage(prepCanvas, 0, 0);
+      }
+
+      const result = await Tesseract.recognize(prepCanvas, "eng", {
+        tessedit_char_whitelist: "0123456789.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:/-+ ", 
+        logger: (m) => {
+          if (m.status === "recognizing text") {
+            const pct = Math.round((m.progress || 0) * 100);
+            banner.textContent = `문자 인식 진행 중... ${pct}% (단말 로컬 처리)`;
+          }
+        }
+      });
+
+      const extracted = (result && result.data && result.data.text) ? result.data.text.trim() : "";
+      $("ocrRecognizedText").value = extracted || "(인식된 문자가 없습니다. 크롭 범위를 바꾸거나 아래 칸에 직접 입력해 주세요.)";
+
+      if (extracted) {
+        const resObj = applyParsedTextToFields(extracted);
+        banner.style.background = "#ecfdf5";
+        banner.style.borderColor = "#6ee7b7";
+        banner.style.color = "#065f46";
+        banner.textContent = resObj.count > 0
+          ? `반영 완료 (${resObj.summaryText}): 아래 입력란에 숫자가 들어갔습니다. 다르면 직접 고쳐주세요.`
+          : "인쇄 활자 기준 정형 지표 숫자가 읽히지 않았습니다. (손글씨는 인식 오류가 잦으므로 직접 수치입력 또는 텍스트 입력 후 반영을 권장합니다)";
+        if (resObj.count > 0) runAnalysis();
+      } else {
+        banner.style.background = "#fffbeb";
+        banner.style.color = "#92400e";
+        banner.textContent = "글자가 선명하게 읽히지 않았습니다. [선택 영역으로 다시 인식]을 누르거나 아래 칸에 수치를 직접 입력해 주세요.";
+      }
+    } catch (err) {
+      banner.style.background = "#fffbeb";
+      banner.style.borderColor = "#fcd34d";
+      banner.style.color = "#92400e";
+      banner.textContent = `자동 인식 안내: ${err.message}`;
+    }
+  }
+
+  function captureWebcamFrame() {
+    resetPreviousScanInputs();
+    const video = $("webcamVideo");
+    if (!video || !video.videoWidth) {
+      $("webcamError").textContent = "카메라 화면이 아직 준비되지 않았습니다. 잠시 후 다시 눌러주세요.";
+      return;
+    }
+    const canvas = $("webcamCanvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+
+    $("imagePreviewWrap").style.display = "flex";
+    $("previewImg").src = dataUrl;
+    $("imageMetaInfo").textContent = `카메라 직접 촬영 완료 (${canvas.width}x${canvas.height}) — 로컬 메모리 저장`;
+    closeWebcam();
+    runLocalOcrAndAutoFill(dataUrl);
+  }
+
+  function handleImageUpload(file) {
+    if (!file) return;
+    resetPreviousScanInputs();
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result;
+      $("imagePreviewWrap").style.display = "flex";
+      $("previewImg").src = dataUrl;
+      $("imageMetaInfo").textContent = `촬영/이미지 로드 완료: ${file.name} (${Math.round(file.size / 1024)} KB) — 외부 서버 전송 없음`;
+      runLocalOcrAndAutoFill(dataUrl);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function syncImagingTagsToText() {
+    const region = $("captureRegionSelect")?.value || "";
+    const modality = $("captureModalitySelect")?.value || "";
+    const checkedKws = Array.from(document.querySelectorAll("[data-img-kw]:checked")).map((el) => el.getAttribute("data-img-kw"));
+    const prefixParts = [region, modality].filter(Boolean);
+    const prefix = prefixParts.length ? `[${prefixParts.join(" · ")}] ` : "";
+    const kwText = checkedKws.join(", ");
+    if (prefix || kwText) {
+      $("imagingText").value = `${prefix}${kwText}`.trim();
+    }
+    runAnalysis();
+  }
+
+  function resetPreviousScanInputs() {
+    ["valCEA", "valCA199", "valAFP", "valPIVKA", "valCA153", "valCA125", "valHE4", "valSCC", "valPSA", "valCYFRA", "valNSE", "valCalc", "valB2MG", "valLDH", "valHCG", "valMeta", "valHb", "valAST", "imagingText", "ocrRecognizedText", "quickCEA", "quickAFP", "quickCA199", "quickPSA"].forEach((id) => {
+      if ($(id)) $(id).value = "";
+    });
+    state.auxValues = {};
+    state.secondaryRelations.clear();
+  }
+
+  const GUIDE_FRAME_SPECS = {
+    wide_pair:   { wRatio: 0.68, hRatio: 0.26, xCenter: 0.5, previewW: "68%", previewH: "54px", label: "[혈액검사지용] 지표·수치 2열형" },
+    report_row:  { wRatio: 0.78, hRatio: 0.18, xCenter: 0.5, previewW: "78%", previewH: "40px", label: "[혈액검사지용] 결과표 가로 행형" },
+    imaging_roi: { wRatio: 0.74, hRatio: 0.44, xCenter: 0.5, previewW: "74%", previewH: "72px", label: "[영상판독소견서용] 판독 결론·소견 문단형" },
+    compact_box: { wRatio: 0.56, hRatio: 0.22, xCenter: 0.5, previewW: "56%", previewH: "46px", label: "[단일 항목용] 집중 수치·단어형" }
+  };
+
+  function updateGuidePreview() {
+    const presetKey = $("guideFramePreset")?.value || "wide_pair";
+    const yVal = parseFloat($("guideFrameY")?.value || "0.42");
+    const spec = GUIDE_FRAME_SPECS[presetKey] || GUIDE_FRAME_SPECS.wide_pair;
+    const ret = $("guideReticle");
+    if (ret) {
+      ret.style.width = spec.previewW;
+      ret.style.height = spec.previewH;
+      ret.innerHTML = `<span>${spec.label} — 세로 ${Math.round(yVal * 100)}%</span>`;
+    }
+    const liveOv = $("liveGuideOverlay");
+    if (liveOv) {
+      const leftPct = Math.round((1 - spec.wRatio) * 50);
+      const topPct = Math.max(5, Math.min(70, Math.round((yVal - spec.hRatio * 0.5) * 100)));
+      liveOv.style.left = `${leftPct}%`;
+      liveOv.style.width = `${Math.round(spec.wRatio * 100)}%`;
+      liveOv.style.top = `${topPct}%`;
+      liveOv.style.height = `${Math.round(spec.hRatio * 100)}%`;
+    }
+    // 크롭 컨트롤 셀렉트 값도 지정 프레임과 동기화
+    if ($("cropZoomSelect")) $("cropZoomSelect").value = String(spec.wRatio);
+    if ($("cropXSelect")) $("cropXSelect").value = String(spec.xCenter);
+    if ($("cropYSelect")) $("cropYSelect").value = String(yVal);
+  }
+
+  // 인쇄 활자(검사결과지·판독소견서) 특화 파서: 명확히 표기된 지표명+수치만 정확히 추출
+  function applyParsedTextToFields(rawText) {
+    let count = 0;
+    const cleaned = rawText.replace(/[,|()\[\]]/g, " ");
+    const pick = (re) => {
+      const m = cleaned.match(re);
+      return m ? parseFloat(m[1]) : null;
+    };
+    const map = [
+      [/\bCEA\b[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valCEA"],
+      [/CA\s*19\s*[-_]?\s*9[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valCA199"],
+      [/\bAFP\b[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valAFP"],
+      [/PIVKA(?:\s*[-_]?\s*(?:II|2))?[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valPIVKA"],
+      [/CA\s*15\s*[-_]?\s*3[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valCA153"],
+      [/CA\s*125[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valCA125"],
+      [/\bHE\s*4\b[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valHE4"],
+      [/\bSCC\b[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valSCC"],
+      [/\bPSA\b[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valPSA"],
+      [/CYFRA(?:\s*21\s*[-_]?\s*1)?[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valCYFRA"],
+      [/\bNSE\b[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valNSE"],
+      [/Calcitonin[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valCalc"],
+      [/B(?:eta)?\s*[-_]?\s*2\s*MG[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valB2MG"],
+      [/\bLDH\b[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valLDH"],
+      [/(?:Beta\s*[-_]?\s*)?hCG[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valHCG"],
+      [/메타네프린[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valMeta"],
+      [/(?:\bHB\b|혈색소|Hemoglobin)[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valHb"],
+      [/(?:\bAST\b|\bALT\b|GOT|GPT)[^0-9]{0,12}(\d+(?:\.\d+)?)/i, "valAST"]
+    ];
+    const filledSummary = [];
+    for (const [re, id] of map) {
+      const val = pick(re);
+      if (val !== null && !Number.isNaN(val)) {
+        $(id).value = val;
+        count += 1;
+        filledSummary.push(`${id.replace(/^val/, "")}=${val}`);
+      }
+    }
+
+    const compactText = rawText.replace(/\s+/g, " ").trim();
+    const hasMeaningfulKeyword = /(결절|종괴|침윤|불규칙 경계|림프절 종대|벽 비후|석회화|확장|낭종|허혈|염증|골용해|골막반응|조영증강|CT|MRI|초음파|내시경|판독)/i.test(compactText);
+    const currentImg = $("imagingText").value.trim();
+    if (hasMeaningfulKeyword && compactText && !currentImg.includes(compactText)) {
+      $("imagingText").value = currentImg ? `${currentImg} / ${compactText}` : compactText;
+      count += 1;
+      filledSummary.push("영상소견");
+    }
+    return { count, summaryText: filledSummary.join(", ") };
+  }
+
+  function buildStructuredInputs() {
+    const num = (id) => {
+      const v = $(id).value;
+      return (v === "" || v === null || Number.isNaN(Number(v))) ? null : Number(v);
+    };
+
+    const cea = num("valCEA");
+    const ca199 = num("valCA199");
+    const afp = num("valAFP");
+    const pivka = num("valPIVKA");
+    const ca153 = num("valCA153");
+    const ca125 = num("valCA125");
+    const he4 = num("valHE4");
+    const scc = num("valSCC");
+    const psa = num("valPSA");
+    const cyfra = num("valCYFRA");
+    const nse = num("valNSE");
+    const calc = num("valCalc");
+    const b2mg = num("valB2MG");
+    const ldh = num("valLDH");
+    const hcg = num("valHCG");
+    const meta = num("valMeta");
+    const hb = num("valHb");
+    const ast = num("valAST");
+    const imgRaw = $("imagingText").value.trim();
+
+    const keywords = ["결절", "종괴", "침윤", "불규칙 경계", "림프절 종대", "벽 비후", "석회화", "확장", "낭종", "허혈", "염증", "골용해", "골막반응", "조영증강"];
+    const matchedKeywords = keywords.filter((k) => imgRaw.includes(k));
+    const hasMassOrSuspicion = matchedKeywords.some((k) => ONCO_SUSPICION_KEYWORDS.includes(k));
+
+    const abnormalMarkers = [];
+    const warnings = [];
+    const emergencyReasons = [];
+    const oncoReasons = [];
+    const markerAttenuation = {};
+
+    const hasSmoker = state.contexts.has("smoker");
+    const hasGyn = state.contexts.has("menstruation_gyn");
+    const hasBphEjac = state.contexts.has("bph_ejac");
+    const hasHep = state.contexts.has("chronic_hepatitis");
+    const hasCkd = state.contexts.has("ckd_renal");
+    const hasBiliary = state.contexts.has("biliary_pancreas");
+    const hasSkinAuto = state.contexts.has("autoimmune_skin");
+    const hasVigorous = state.contexts.has("recent_vigorous");
+
+    if (hasMassOrSuspicion) {
+      const hitSusp = matchedKeywords.filter((k) => ONCO_SUSPICION_KEYWORDS.includes(k));
+      oncoReasons.push(`영상 판독 의심 소견 감지(${hitSusp.join(", ")})`);
+    }
+
+    if (cea !== null && cea > 5.0) {
+      abnormalMarkers.push("CEA");
+      const factor = (hasSmoker && !hasMassOrSuspicion) ? 0.4 : 1.0;
+      markerAttenuation.CEA = factor;
+      if (factor < 1.0) warnings.push(`CEA(${cea}) 상승: 흡연 맥락 및 종괴 부재로 비암성 위양성 감쇄 계수(${factor}) 적용`);
+      oncoReasons.push(`CEA 상승(${cea} ng/mL)`);
+    }
+    if (ca199 !== null && ca199 > 37) {
+      abnormalMarkers.push("CA19_9");
+      const factor = ((hasBiliary || (ast !== null && ast > 40)) && !hasMassOrSuspicion) ? 0.45 : 1.0;
+      markerAttenuation.CA19_9 = factor;
+      if (factor < 1.0) warnings.push(`CA 19-9(${ca199}) 상승: 담석·담관염·간효소 상승 맥락에 따른 양성 위양성 감쇄 계수(${factor}) 적용`);
+      oncoReasons.push(`CA 19-9 상승(${ca199} U/mL)`);
+    }
+    if (afp !== null && afp > 10) {
+      abnormalMarkers.push("AFP");
+      const factor = (hasHep && !hasMassOrSuspicion) ? 0.55 : 1.0;
+      markerAttenuation.AFP = factor;
+      oncoReasons.push(`AFP 상승(${afp} ng/mL)`);
+    }
+    if (pivka !== null && pivka > 40) {
+      abnormalMarkers.push("PIVKA");
+      markerAttenuation.PIVKA = state.contexts.has("anticoag") ? 0.45 : 1.0;
+      if (state.contexts.has("anticoag")) warnings.push(`PIVKA-II(${pivka}) 상승: 항응고제(와파린 계열) 복용 시 위양성 감쇄 반영`);
+      else oncoReasons.push(`PIVKA-II 상승(${pivka} mAU/mL)`);
+    }
+    if (ca153 !== null && ca153 > 30) {
+      abnormalMarkers.push("CA15_3");
+      markerAttenuation.CA15_3 = 1.0;
+      oncoReasons.push(`CA 15-3 상승(${ca153} U/mL)`);
+    }
+    if (ca125 !== null && ca125 > 35) {
+      abnormalMarkers.push("CA125");
+      const factor = (hasGyn && !hasMassOrSuspicion) ? 0.4 : 1.0;
+      markerAttenuation.CA125 = factor;
+      if (factor < 1.0) warnings.push(`CA 125(${ca125}) 상승: 생리·부인과 병력 위양성 감쇄 계수(${factor}) 적용`);
+      oncoReasons.push(`CA 125 상승(${ca125} U/mL)`);
+    }
+    if (he4 !== null && he4 > 70) {
+      abnormalMarkers.push("HE4");
+      const factor = (hasCkd && !hasMassOrSuspicion) ? 0.45 : 1.0;
+      markerAttenuation.HE4 = factor;
+      if (factor < 1.0) warnings.push(`HE4(${he4}) 상승: 만성 콩팥병·신기능 저하에 따른 비암성 상승 감쇄 계수(${factor}) 적용`);
+      oncoReasons.push(`HE4 상승(${he4} pmol/L)`);
+    }
+    if (scc !== null && scc > 1.5) {
+      abnormalMarkers.push("SCC");
+      const factor = ((hasSkinAuto || hasCkd) && !hasMassOrSuspicion) ? 0.45 : 1.0;
+      markerAttenuation.SCC = factor;
+      if (factor < 1.0) warnings.push(`SCC(${scc}) 상승: 광범위 피부염(건선·습진) 또는 신기능 저하에 따른 위양성 감쇄 계수(${factor}) 적용`);
+      oncoReasons.push(`SCC 항원 상승(${scc} ng/mL)`);
+    }
+    if (psa !== null && psa > 4.0) {
+      abnormalMarkers.push("PSA");
+      const factor = (hasBphEjac && !hasMassOrSuspicion) ? 0.4 : 1.0;
+      markerAttenuation.PSA = factor;
+      if (factor < 1.0) warnings.push(`PSA(${psa}) 상승: 전립선비대증·사정 직후 위양성 감쇄 계수(${factor}) 적용`);
+      oncoReasons.push(`PSA 상승(${psa} ng/mL)`);
+      if (psa >= 25.0) emergencyReasons.push(`PSA 고치(${psa} ng/mL) 신속 전문의 평가 권장`);
+    }
+    if (cyfra !== null && cyfra > 3.3) {
+      abnormalMarkers.push("CYFRA");
+      markerAttenuation.CYFRA = 1.0;
+      oncoReasons.push(`CYFRA 21-1 상승(${cyfra} ng/mL)`);
+    }
+    if (nse !== null && nse > 16.3) {
+      abnormalMarkers.push("NSE");
+      markerAttenuation.NSE = 0.85;
+      oncoReasons.push(`NSE 상승(${nse} ng/mL)`);
+    }
+    if (calc !== null && calc > 10) {
+      abnormalMarkers.push("Calc");
+      markerAttenuation.Calc = 1.0;
+      oncoReasons.push(`Calcitonin 상승(${calc} pg/mL)`);
+    }
+    if (b2mg !== null && b2mg > 2.4) {
+      abnormalMarkers.push("B2MG");
+      const factor = (hasCkd && !hasMassOrSuspicion) ? 0.45 : 1.0;
+      markerAttenuation.B2MG = factor;
+      if (factor < 1.0) warnings.push(`Beta-2 MG(${b2mg}) 상승: 신기능 저하(eGFR 감소)에 따른 비암성 상승 감쇄 계수(${factor}) 적용`);
+      oncoReasons.push(`Beta-2 MG 상승(${b2mg} mg/L)`);
+    }
+    if (ldh !== null && ldh > 250) {
+      abnormalMarkers.push("LDH");
+      const factor = ((hasVigorous || hasHep) && !hasMassOrSuspicion) ? 0.4 : 0.8;
+      markerAttenuation.LDH = factor;
+      if (hasVigorous) warnings.push(`LDH(${ldh}) 상승: 채혈 전 격렬한 운동·근육 손상·용혈 가능성에 따른 감쇄 반영`);
+    }
+    if (hcg !== null && hcg > 5.0) {
+      abnormalMarkers.push("HCG");
+      markerAttenuation.HCG = state.contexts.has("pregnancy_risk") ? 0.2 : 1.0;
+      if (!state.contexts.has("pregnancy_risk")) oncoReasons.push(`Beta-hCG 상승(${hcg} mIU/mL)`);
+    }
+    if (meta !== null && meta > 1.0) {
+      abnormalMarkers.push("Meta");
+      markerAttenuation.Meta = 1.0;
+      oncoReasons.push(`메타네프린 상승(정상 상한 ${meta}배)`);
+    }
+    if (hb !== null && hb < 12.0) {
+      abnormalMarkers.push("Hb");
+      if (hb < 7.0) emergencyReasons.push(`혈색소(Hb ${hb} g/dL) 위험 임계 저하`);
+    }
+    if (ast !== null && ast > 40) abnormalMarkers.push("AST_ALT");
+
+    if (["40~50대", "60대 이상"].includes(state.ageGroup)) {
+      warnings.push(`연령대(${state.ageGroup}) 국가암검진 및 정기 정밀검진 연계 권장`);
+    }
+    if (state.contexts.has("anticoag")) {
+      warnings.push("항혈소판·항응고제 복용 중: 생검·내시경·시술 전 약물 중단 여부 주치의 상담 필수");
+    }
+    if (state.contexts.has("pregnancy_risk")) {
+      warnings.push("가임기·임신 가능성: 방사선 영상검사(CT/PET-CT) 및 약물 처방 전 임신 확인 필수");
+    }
+    if (state.contexts.has("ckd_renal") || state.contexts.has("nsaid_nephro")) {
+      warnings.push("신기능 저하·NSAIDs 복용 맥락: 조영제 CT·MRI(가돌리늄) 시행 전 크레아티닌·eGFR 확인 및 신장 보호 조치 필수");
+    }
+    if (state.contexts.has("contrast_allergy")) {
+      warnings.push("조영제 과민반응·천식 맥락: 조영증강 CT/MRI 예약 시 사전 전처치(항히스타민·스테로이드) 또는 대체 비조영 MRI/초음파 상담 필요");
+    }
+    if (state.contexts.has("biotin_supp")) {
+      warnings.push("고용량 비오틴·건강기능식품 복용: 일부 면역화학 종양표지자·갑상선 호르몬 수치 간섭이 가능하므로 채혈 48~72시간 전 중단 권장");
+    }
+    if (state.contexts.has("osteoporosis_med")) {
+      warnings.push("골다공증 주사/약물(비스포스포네이트·데노수맙) 복용: 치과 발치·임플란트·악골 시술 전 약물 관련 턱뼈괴사(MRONJ) 위험 고지 필수");
+    }
+    if (state.contexts.has("personal_cancer_hx")) {
+      warnings.push("과거 암 치료 이력 보유: 원발암 재발·전이 감별을 위해 기존 조직병리 결과지 및 추적 영상 CD 지참 권장");
+    }
+
+    return {
+      abnormalMarkers,
+      matchedKeywords,
+      hasMassOrSuspicion,
+      warnings,
+      emergencyReasons,
+      oncoReasons,
+      markerAttenuation,
+      totalCount: abnormalMarkers.length + matchedKeywords.length
+    };
+  }
+
+  // 기본 확률(Baseline %) + 분석 보조 자료 가산(%)+ 2차 관계 자료 가산(%) 분리 계산
+  function computeOncologySignalPercent(item, matchedPrimary, matchedImg, matchedMarkers, struct) {
+    if (!item.oncology) return null;
+
+    let symWeightSum = 0;
+    const weights = item.symptomWeights || {};
+    for (const s of matchedPrimary) {
+      symWeightSum += (weights[s] || Math.round(100 / Math.max(1, item.primarySymptoms.length)));
+    }
+    const symContrib = Math.min(30, Math.round((symWeightSum / 100) * 30));
+    const imgContrib = Math.min(20, matchedImg.length * 6);
+
+    const num = (id) => {
+      const v = $(id)?.value;
+      return (v === "" || v === null || v === undefined || Number.isNaN(Number(v))) ? null : Number(v);
+    };
+    const ratioBonus = (val, ref) => {
+      if (val === null || val <= ref) return 0;
+      const ratio = val / ref;
+      return ratio >= 5 ? 8 : (ratio >= 2 ? 5 : 3);
+    };
+
+    let markerRaw = 0;
+    for (const mk of matchedMarkers) {
+      const f = struct.markerAttenuation[mk] ?? 1.0;
+      let mag = 6;
+      if (mk === "CEA") mag += ratioBonus(num("valCEA"), 5.0);
+      else if (mk === "AFP") mag += ratioBonus(num("valAFP"), 10.0);
+      else if (mk === "CA19_9") mag += ratioBonus(num("valCA199"), 37.0);
+      else if (mk === "PIVKA") mag += ratioBonus(num("valPIVKA"), 40.0);
+      else if (mk === "PSA") mag += ratioBonus(num("valPSA"), 4.0);
+      else if (mk === "CA125") mag += ratioBonus(num("valCA125"), 35.0);
+      else if (mk === "CA15_3") mag += ratioBonus(num("valCA153"), 30.0);
+      else if (mk === "HE4") mag += ratioBonus(num("valHE4"), 70.0);
+      else if (mk === "SCC") mag += ratioBonus(num("valSCC"), 1.5);
+      else if (mk === "CYFRA") mag += ratioBonus(num("valCYFRA"), 3.3);
+      else if (mk === "NSE") mag += ratioBonus(num("valNSE"), 16.3);
+      else if (mk === "Calc") mag += ratioBonus(num("valCalc"), 10.0);
+      else if (mk === "B2MG") mag += ratioBonus(num("valB2MG"), 2.4);
+      else if (mk === "LDH") mag += ratioBonus(num("valLDH"), 250.0);
+      else if (mk === "HCG") mag += ratioBonus(num("valHCG"), 5.0);
+      else if (mk === "Meta") mag += ratioBonus(num("valMeta"), 1.0);
+      else if (mk === "AST_ALT") mag += ratioBonus(num("valAST"), 40.0);
+      markerRaw += mag * f;
+    }
+    const markerContrib = Math.min(24, Math.round(markerRaw));
+
+    let ctxContrib = 0;
+    if (["40~50대", "60대 이상"].includes(state.ageGroup)) ctxContrib += 2;
+    if (state.duration === "만성(4주 이상)") ctxContrib += 2;
+    if (state.contexts.has("family_risk")) ctxContrib += 2;
+    if (state.contexts.has("personal_cancer_hx")) ctxContrib += 4;
+    if (state.contexts.has("smoker") || state.contexts.has("heavy_alcohol") || state.contexts.has("occupation_env")) ctxContrib += 2;
+    if (state.contexts.has("hpv_ebv_hbv") || state.contexts.has("obesity_sedentary")) ctxContrib += 2;
+
+    // 1차 데이터 기준 기본 확률(Baseline %)
+    const baselinePct = Math.min(72, Math.max(10, symContrib + imgContrib + markerContrib + ctxContrib));
+
+    // 분석 보조 자료(정량 수치) 기여
+    let auxBoostPct = 0;
+    let auxBoostScore = 0;
+    let relBoostPct = 0;
+    let relBoostScore = 0;
+    const proto = ONCO_ENRICHMENT_PROTOCOL[item.enrichKey || item.id];
+    if (proto) {
+      for (const a of proto.auxInputs) {
+        const val = state.auxValues[a.key];
+        if (val !== undefined && val !== null && !Number.isNaN(val)) {
+          const hit = a.inverse ? (val < a.threshold) : (val >= a.threshold);
+          if (hit) {
+            auxBoostPct += a.boostPct;
+            auxBoostScore += a.boostScore;
+          }
+        }
+      }
+      for (const r of proto.secondaryRelations) {
+        if (state.secondaryRelations.has(r.key)) {
+          relBoostPct += r.boostPct;
+          relBoostScore += r.boostScore;
+        }
+      }
+    }
+
+    const totalPct = Math.min(98, Math.max(8, baselinePct + auxBoostPct + relBoostPct));
+    return {
+      baselinePct,
+      auxBoostPct,
+      relBoostPct,
+      totalPct,
+      extraScore: auxBoostScore + relBoostScore,
+      detail: `기본확률 ${baselinePct}% + 분석보조자료 +${auxBoostPct}% + 2차관계자료 +${relBoostPct}%`
+    };
+  }
+
+  function evaluateCandidatesForDept(deptFilter, struct) {
+    const hasExamInput = struct.totalCount > 0;
+    const allDeptMode = deptFilter === DEPARTMENTS[0];
+    const scored = [];
+
+    for (const item of ITEMS) {
+      if (!allDeptMode && item.dept !== deptFilter) continue;
+      if (state.gender !== "미지정" && item.gender !== "전체" && item.gender !== state.gender) continue;
+
+      const matchedPrimary = state.primary.filter((s) => item.primarySymptoms.includes(s));
+      const matchedSecondary = state.secondary.filter((s) => item.secondarySymptoms.includes(s));
+      const matchedImg = struct.matchedKeywords.filter((k) => item.imagingKeywords.includes(k));
+      const matchedMarkers = struct.abnormalMarkers.filter((m) => item.markerKeys.includes(m));
+
+      if (!hasExamInput && matchedPrimary.length === 0) continue;
+      if (hasExamInput && matchedPrimary.length === 0 && matchedImg.length === 0 && matchedMarkers.length === 0) continue;
+
+      const baseScore = 20 * matchedPrimary.length;
+      const comboBonus = matchedPrimary.length >= 3 ? 16 : (matchedPrimary.length === 2 ? 8 : 0);
+      const secScore = 7 * matchedSecondary.length;
+      const totalItemPrimary = Math.max(1, item.primarySymptoms.length);
+      const normScore = Math.round((matchedPrimary.length / totalItemPrimary) * 10);
+
+      const agePts = item.ageMatch.includes(state.ageGroup) ? 4 : 0;
+      const durPts = item.durationMatch.includes(state.duration) ? 4 : 0;
+      let famPts = (state.contexts.has("family_risk") && (item.oncology || item.dept.includes("순환기"))) ? 3 : 0;
+      if (state.contexts.has("personal_cancer_hx") && item.oncology) famPts += 5;
+      if (state.contexts.has("heavy_alcohol") && (item.dept.includes("소화기") || item.dept.includes("외과") || item.dept.includes("이비인후과"))) famPts += 2;
+      if (state.contexts.has("occupation_env") && (item.dept.includes("호흡기") || item.dept.includes("흉부외과") || item.dept.includes("피부과"))) famPts += 3;
+      if (state.contexts.has("hpv_ebv_hbv") && (item.dept.includes("산부인과") || item.dept.includes("이비인후과") || item.dept.includes("소화기"))) famPts += 3;
+      if (state.contexts.has("obesity_sedentary") && (item.oncology || item.dept.includes("내분비") || item.dept.includes("순환기"))) famPts += 2;
+      const contextScore = agePts + durPts + famPts;
+
+      let examScore = matchedImg.length * 12;
+      for (const mk of matchedMarkers) {
+        const factor = struct.markerAttenuation[mk] ?? 1.0;
+        examScore += Math.round(10 * factor);
+      }
+
+      const oncoBoost = (state.oncoEscalationActive && item.oncology && (matchedImg.length > 0 || matchedMarkers.length > 0 || matchedPrimary.length > 0)) ? 14 : 0;
+      const oncoProb = computeOncologySignalPercent(item, matchedPrimary, matchedImg, matchedMarkers, struct);
+      const extraScore = oncoProb ? oncoProb.extraScore : 0;
+
+      const totalScore = baseScore + comboBonus + secScore + normScore + contextScore + examScore + oncoBoost + extraScore;
+      const breakdown = `총점=${totalScore}점 | 기본=${baseScore} + 동시=${comboBonus} + 부증상=${secScore} + 정규화=${normScore} + 맥락=${contextScore} + 1차검사영상=${examScore}${oncoBoost ? ` + 암종전환=${oncoBoost}` : ""}${extraScore ? ` + 보조/2차자료=${extraScore}` : ""}`;
+
+      scored.push({
+        ...item,
+        totalScore,
+        breakdown,
+        matchedPrimary,
+        matchedSecondary,
+        matchedMarkers,
+        oncoProb
+      });
+    }
+
+    scored.sort((a, b) => {
+      if (state.emergencyActive) {
+        if (a.emergency && !b.emergency) return -1;
+        if (!a.emergency && b.emergency) return 1;
+      }
+      return b.totalScore - a.totalScore;
+    });
+    return scored;
+  }
+
+  function runAnalysis() {
+    const struct = buildStructuredInputs();
+    state.structuredInputs = struct;
+
+    if (state.primary.length + state.secondary.length + struct.totalCount === 0) {
+      $("statusBanner").innerHTML = `<div class="alert-warn">주증상·부증상 또는 검사·영상 입력 항목이 1개 이상 필요합니다.</div>`;
+      $("topOncoEngineWrap").innerHTML = "";
+      $("candidateList").innerHTML = `<span class="muted">입력 대기 중입니다.</span>`;
+      $("detailPanel").innerHTML = `<span class="muted">후보를 선택하면 상세 정보가 표시됩니다.</span>`;
+      $("oncologyRoadmap").innerHTML = "";
+      renderMarkerTable(new Set(), new Set());
+      return;
+    }
+
+    const symEmerg = state.primary.filter((s) => EMERGENCY_SYMPTOMS.has(s));
+    const emerReasons = [...symEmerg.map((s) => `응급 경고 증상(Red Flag): ${s}`), ...struct.emergencyReasons];
+    state.emergencyActive = emerReasons.length > 0;
+    state.emergencyReasons = emerReasons;
+
+    const redFlagSyms = [
+      "의도치 않은 체중 감소", "만성 기침·객혈", "배변 습관 변화·혈변", "흑색변·원인 미상 빈혈",
+      "유방 멍울·유두 분비물", "황달·진한 소변", "무통성 혈뇨", "폐경 후 질출혈",
+      "전신 림프절 비대(통증 없음)", "목 앞쪽 결절·삼킴 이물감", "음낭 부종·고환 무통성 종괴",
+      "점 크기 급증·출혈·궤양화", "야간에 악화되는 국소 골통증", "아침에 심해지는 두통·구토"
+    ];
+    const hasRedFlagSymptom = state.primary.some((s) => redFlagSyms.includes(s));
+    state.oncoEscalationActive = struct.oncoReasons.length > 0 || (hasRedFlagSymptom && state.duration === "만성(4주 이상)");
+    state.oncoEscalationReasons = struct.oncoReasons.length > 0
+      ? struct.oncoReasons
+      : (state.oncoEscalationActive ? ["만성 경고 증상 동반에 따른 암종 정밀 감별 전환"] : []);
+
+    let scored = evaluateCandidatesForDept(state.dept, struct);
+    let autoCrossDeptNotice = "";
+    if (scored.length === 0 && state.dept !== DEPARTMENTS[0]) {
+      scored = evaluateCandidatesForDept(DEPARTMENTS[0], struct);
+      if (scored.length > 0) {
+        autoCrossDeptNotice = `선택하신 [${state.dept}] 단독 항목에는 직접 일치 후보가 없어 전체 24개 진료과 교차 감별 풀에서 연관 후보(${scored.length}건)를 자동으로 불러왔습니다.`;
+      }
+    }
+
+    state.candidates = scored;
+    if (!scored.some((c) => c.id === state.selectedCandidateId)) {
+      state.selectedCandidateId = scored.length > 0 ? scored[0].id : null;
+    }
+
+    renderBanners(autoCrossDeptNotice);
+    renderTopOncoEnrichmentEngine();
+    renderCandidates();
+    renderDetailAndRoadmap();
+
+    const primarySet = new Set();
+    scored.forEach((c) => c.markerKeys.forEach((k) => primarySet.add(k)));
+    const selObj = scored.find((c) => c.id === state.selectedCandidateId);
+    renderMarkerTable(primarySet, new Set(selObj ? selObj.markerKeys : []));
+    buildAndRenderSummary();
+  }
+
+  // 최고 후보 암종 기본확률(%) -> 분석 보조 자료 요구 -> 2차 관계 자료 요구 -> 추가 영상 분석 제안
+  function renderTopOncoEnrichmentEngine() {
+    let topOnco = state.candidates.find((c) => c.oncology && ONCO_ENRICHMENT_PROTOCOL[c.enrichKey || c.id]);
+    if (!topOnco && state.oncoEscalationActive && state.structuredInputs) {
+      const allScored = evaluateCandidatesForDept(DEPARTMENTS[0], state.structuredInputs);
+      topOnco = allScored.find((c) => c.oncology && ONCO_ENRICHMENT_PROTOCOL[c.enrichKey || c.id]);
+    }
+    if (!topOnco) {
+      $("topOncoEngineWrap").innerHTML = "";
+      return;
+    }
+
+    const proto = ONCO_ENRICHMENT_PROTOCOL[topOnco.enrichKey || topOnco.id];
+    const prob = topOnco.oncoProb;
+
+    $("topOncoEngineWrap").innerHTML = `
+      <div class="top-onco-engine">
+        <h3>[최우선 의심 암종 정밀 심화] ${proto.title}</h3>
+
+        <!-- 1. 기본 확률 vs 보조·2차 자료 반영 최종 확률 KPI -->
+        <div class="prob-summary-grid">
+          <div class="prob-kpi">
+            <div class="kpi-label">1차 자료 기본 확률</div>
+            <div class="kpi-val">${prob.baselinePct}%</div>
+          </div>
+          <div class="prob-kpi">
+            <div class="kpi-label">보조 · 2차 자료 가산</div>
+            <div class="kpi-val">+${prob.auxBoostPct + prob.relBoostPct}%</div>
+          </div>
+          <div class="prob-kpi final">
+            <div class="kpi-label">최종 정합 기여 확률</div>
+            <div class="kpi-val">${prob.totalPct}%</div>
+          </div>
+        </div>
+
+        <!-- 2. 기본 확률을 추가로 올리는 '분석 보조 자료' 입력 요구 -->
+        <div class="sub-panel">
+          <div class="sub-panel-title">① 확률 상승 기여 — 분석 보조 자료 수치 입력 (정량 보완)</div>
+          <div class="grid-2">
+            ${proto.auxInputs.map((a) => {
+              const curVal = state.auxValues[a.key] !== undefined ? state.auxValues[a.key] : "";
+              return `<label class="field">${a.label} <span style="color:#7e22ce;">(+${a.boostPct}%)</span>
+                <input type="number" step="${a.step}" data-aux-key="${a.key}" value="${curVal}" placeholder="수치 입력 시 자동 반영" />
+              </label>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- 3. 이로부터 도출되는 '2차 관계 자료' 입력 종류 요구 -->
+        <div class="sub-panel">
+          <div class="sub-panel-title">② 파생 요구 — 2차 관계 자료 선택 (영상 형태 · 림프 · 병력 관계)</div>
+          <div class="check-grid" style="margin-top:0;">
+            ${proto.secondaryRelations.map((r) => {
+              const checked = state.secondaryRelations.has(r.key) ? "checked" : "";
+              return `<label class="check-pill" style="background:#faf5ff; border-color:#d8b4fe;">
+                <input type="checkbox" data-rel-key="${r.key}" ${checked} /> ${r.label} <strong>(+${r.boostPct}%)</strong>
+              </label>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- 4. 추가 영상 분석 제안 -->
+        <div class="imaging-proposal-box">
+          <strong style="color:#1e3a8a;">③ 정밀 확진·병기 설정을 위한 추가 영상 분석 제안</strong>
+          <div style="margin-top:5px;"><strong>[1단계 정밀 영상]</strong> ${proto.imagingProposals.base}</div>
+          <div style="margin-top:4px;"><strong>[2단계 병기·조직 연동]</strong> ${proto.imagingProposals.high}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBanners(autoCrossDeptNotice = "") {
+    let html = "";
+    if (state.emergencyActive) {
+      html += `<div class="alert-emergency">
+        <strong>[응급 경고 우선 분기 (Red Flag / 위험 임계)]</strong><br/>
+        ${state.emergencyReasons.join(" / ")}<br/>
+        <span>골든타임 확보를 위해 응급의료기관 즉시 방문을 최우선 고려하세요.</span>
+      </div>`;
+    }
+    if (state.oncoEscalationActive) {
+      html += `<div class="alert-onco-escalation">
+        <strong>[의심 소견 감지 → 암종 정밀 전환 활성화]</strong><br/>
+        감지 근거: <strong>${state.oncoEscalationReasons.join(" / ")}</strong> — 아래에서 기본 확률(%)을 올리는 분석 보조 자료와 2차 관계 자료를 입력하고 추가 영상 분석 제안을 확인하세요.
+      </div>`;
+    }
+    if (autoCrossDeptNotice) {
+      html += `<div class="alert-warn"><strong>[전 분과 자동 교차 감별]</strong> ${autoCrossDeptNotice}</div>`;
+    }
+    if (state.structuredInputs && state.structuredInputs.warnings.length > 0) {
+      html += `<div class="alert-warn">
+        <strong>[맥락·위양성 보정 및 검진·약물 안전 안내]</strong>
+        <ul style="margin:6px 0 0; padding-left:18px;">
+          ${state.structuredInputs.warnings.map((w) => `<li>${w}</li>`).join("")}
+        </ul>
+      </div>`;
+    }
+    $("statusBanner").innerHTML = html;
+  }
+
+  function renderCandidates() {
+    if (state.candidates.length === 0) {
+      $("candidateList").innerHTML = `<span class="muted">조건에 부합하는 후보가 없습니다. 증상이나 검사 수치를 추가로 입력해 보세요.</span>`;
+      return;
+    }
+    $("candidateList").innerHTML = state.candidates.map((c, idx) => {
+      const active = c.id === state.selectedCandidateId ? "active" : "";
+      const oncoCls = c.oncology ? "onco-highlight" : "";
+      const probHtml = c.oncoProb ? `
+        <div class="prob-bar-wrap">
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; color:#581c87;">
+            <span>최종 정합 기여 확률 (기본 ${c.oncoProb.baselinePct}% → 최종 ${c.oncoProb.totalPct}%)</span>
+            <span>${c.oncoProb.totalPct}%</span>
+          </div>
+          <div class="prob-bar-track"><div class="prob-bar-fill" style="width:${c.oncoProb.totalPct}%;"></div></div>
+          <div class="muted" style="font-size:0.74rem; margin-top:3px;">산출: ${c.oncoProb.detail}</div>
+        </div>` : "";
+
+      return `<div class="candidate-item ${active} ${oncoCls}" data-cand="${c.id}">
+        <div>
+          <strong>${idx + 1}. ${c.name}</strong>
+          <span class="badge badge-dept">${c.dept}</span>
+          ${c.emergency ? `<span class="badge badge-emerg">응급우선</span>` : ""}
+          ${c.oncology ? `<span class="badge badge-onco">암종정밀감별</span>` : `<span class="badge badge-general">일반질환</span>`}
+          <span style="float:right; font-weight:700; color:var(--primary);">${c.totalScore}점</span>
+        </div>
+        ${probHtml}
+        <div class="mono-breakdown">${c.breakdown}</div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderDetailAndRoadmap() {
+    const item = state.candidates.find((c) => c.id === state.selectedCandidateId);
+    if (!item) {
+      $("detailPanel").innerHTML = `<span class="muted">선택된 후보가 없습니다.</span>`;
+      $("oncologyRoadmap").innerHTML = "";
+      return;
+    }
+
+    $("detailPanel").innerHTML = `
+      <div><strong>선택 항목:</strong> ${item.name} (${item.dept})</div>
+      <h3>간이 자가 확인</h3>
+      <div>${item.selfCheck}</div>
+      <h3>1차·정밀 영상 및 진단장비 제안</h3>
+      <div>${item.devices}</div>
+      <h3>검진 전 필수 준비사항</h3>
+      <div>${item.prep}</div>
+      <h3>혈액·일반검사 및 종양표지자 참고·주의</h3>
+      <div>${item.markerNote}</div>
+      <h3>참고용 처방 약물 계열·시술 및 주의사항</h3>
+      <div>${item.rxInfo}</div>
+    `;
+
+    if (item.oncology || state.oncoEscalationActive) {
+      const label = item.cancerType || "의심 소견 연관 악성 종양 감별";
+      $("oncologyRoadmap").innerHTML = `<div class="onco-box">
+        <strong>[악성 종양(암종) 후속 확진 · 병기(Staging) · 치료 준비 로드맵 — ${label}]</strong>
+        <ol style="margin:8px 0 0; padding-left:20px;">
+          <li><strong>조직병리·분자유전자 확진:</strong> 내시경·경피적·수술적 조직생검(금기 부위 제외), 면역조직화학염색 및 표적·면역항암제 선정을 위한 NGS·바이오마커 검사 확인</li>
+          <li><strong>전신 병기 설정(Staging) 정밀영상:</strong> 국소 침범 및 원격 전이 판정을 위한 조영 CT, MRI, 전신 PET-CT, 골스캔 등 암종별 맞춤 조합</li>
+          <li><strong>치료 전 기초 기능 평가 및 약물·금식 준비:</strong> 수술·항암·방사선 전 심전도·심초음파, 폐기능, 간·신장 기능 평가 및 생검 전 항혈소판·항응고제 중단 상담·금식 준비</li>
+          <li><strong>전문 암센터·다학제 진료 지참 서류:</strong> 기존 영상 판독 CD·자료, 조직병리 결과지, 의무기록 사본, 복용약 처방전 및 중증질환(암) 산정특례 등록 확인</li>
+        </ol>
+      </div>`;
+    } else {
+      $("oncologyRoadmap").innerHTML = "";
+    }
+  }
+
+  function renderMarkerTable(primarySet, selectedSet) {
+    const keys = Object.keys(MARKER_META);
+    $("markerTableWrap").innerHTML = `
+      <table>
+        <thead>
+          <tr><th>지표</th><th>관련 주요 암종</th><th>참고치 예시</th><th>연관 소견 및 비암성 특이성(위양성) 주의</th><th>상태</th></tr>
+        </thead>
+        <tbody>
+          ${keys.map((k) => {
+            const m = MARKER_META[k];
+            const isSel = selectedSet.has(k);
+            const isPri = primarySet.has(k);
+            const cls = isSel ? "hl-selected" : (isPri ? "hl-primary" : "");
+            const tag = isSel ? "2차 선택강조" : (isPri ? "1차 후보강조" : "-");
+            return `<tr class="${cls}">
+              <td><strong>${m.name}</strong></td>
+              <td>${m.targetCancer}</td>
+              <td>${m.ref}</td>
+              <td>${m.findings} / <em>${m.nonCancer}</em></td>
+              <td>${tag}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  function buildAndRenderSummary() {
+    const ctxLabels = CONTEXT_OPTIONS.filter((c) => state.contexts.has(c.id)).map((c) => c.label);
+    const topList = state.candidates.slice(0, 3).map((c, i) => {
+      const pTxt = c.oncoProb ? ` / 기본확률 ${c.oncoProb.baselinePct}% → 최종 ${c.oncoProb.totalPct}%` : "";
+      return `${i + 1}) ${c.name} (${c.totalScore}점${pTxt})`;
+    }).join(", ") || "없음";
+    const sel = state.candidates.find((c) => c.id === state.selectedCandidateId);
+
+    const auxList = [];
+    const relList = [];
+    Object.values(ONCO_ENRICHMENT_PROTOCOL).forEach((p) => {
+      p.auxInputs.forEach((a) => {
+        if (state.auxValues[a.key] !== undefined && state.auxValues[a.key] !== null) {
+          auxList.push(`${a.label.split(":")[1].trim()}=${state.auxValues[a.key]}`);
+        }
+      });
+      p.secondaryRelations.forEach((r) => {
+        if (state.secondaryRelations.has(r.key)) relList.push(r.label);
+      });
+    });
+
+    const lines = [
+      "[진료·검진 상담용 구조화 요약 (단말 로컬 메모리 생성 / 비진단 참고용)]",
+      `- 기본 맥락: 성별=${state.gender}, 연령대=${state.ageGroup}, 지속기간=${state.duration}, 진료과=${state.dept}`,
+      `- 기저·복용·생활 맥락: ${ctxLabels.length ? ctxLabels.join(", ") : "없음"}`,
+      `- 주증상: ${state.primary.length ? state.primary.join(", ") : "없음"} | 부증상: ${state.secondary.length ? state.secondary.join(", ") : "없음"}`,
+      `- 1차 검사·영상 정형화: 이상지표=[${(state.structuredInputs?.abnormalMarkers || []).join(", ") || "없음"}], 영상키워드=[${(state.structuredInputs?.matchedKeywords || []).join(", ") || "없음"}]`,
+      `- 분석 보조 자료 입력: ${auxList.length ? auxList.join(", ") : "미입력"}`,
+      `- 2차 관계 자료 확인: ${relList.length ? relList.join("; ") : "미입력"}`,
+      `- 상위 후보군: ${topList}`,
+      sel ? `- 선택 항목 준비사항: ${sel.name} | ${sel.prep}` : ""
+    ].filter(Boolean);
+
+    state.lastSummary = lines.join("\n");
+    $("summaryOutput").textContent = state.lastSummary;
+  }
+
+  function bindEvents() {
+    $("gender").addEventListener("change", (e) => { state.gender = e.target.value; });
+    $("ageGroup").addEventListener("change", (e) => { state.ageGroup = e.target.value; });
+    $("duration").addEventListener("change", (e) => { state.duration = e.target.value; });
+    $("deptSelect").addEventListener("change", (e) => {
+      state.dept = e.target.value;
+      renderSymptomPools();
+    });
+    $("symptomFilter").addEventListener("input", (e) => {
+      state.filterText = e.target.value;
+      renderSymptomPools();
+    });
+
+    $("contextChecks").addEventListener("change", (e) => {
+      const id = e.target.getAttribute("data-ctx");
+      if (!id) return;
+      if (e.target.checked) state.contexts.add(id);
+      else state.contexts.delete(id);
+    });
+
+    $("primaryPool").addEventListener("change", (e) => {
+      const sym = e.target.getAttribute("data-p-sym");
+      if (!sym) return;
+      if (e.target.checked && state.primary.length < 3 && !state.secondary.includes(sym)) state.primary.push(sym);
+      else state.primary = state.primary.filter((x) => x !== sym);
+      renderSymptomPools();
+    });
+
+    $("secondaryPool").addEventListener("change", (e) => {
+      const sym = e.target.getAttribute("data-s-sym");
+      if (!sym) return;
+      if (e.target.checked && state.secondary.length < 3 && !state.primary.includes(sym)) state.secondary.push(sym);
+      else state.secondary = state.secondary.filter((x) => x !== sym);
+      renderSymptomPools();
+    });
+
+    $("primaryChips").addEventListener("click", (e) => {
+      const sym = e.target.getAttribute("data-del-primary");
+      if (sym) { state.primary = state.primary.filter((x) => x !== sym); renderSymptomPools(); }
+    });
+
+    $("secondaryChips").addEventListener("click", (e) => {
+      const sym = e.target.getAttribute("data-del-secondary");
+      if (sym) { state.secondary = state.secondary.filter((x) => x !== sym); renderSymptomPools(); }
+    });
+
+    $("btnClearPrimary").addEventListener("click", () => { state.primary = []; renderSymptomPools(); });
+
+    $("btnResetAll").addEventListener("click", () => {
+      closeWebcam();
+      state.primary = [];
+      state.secondary = [];
+      state.contexts.clear();
+      state.auxValues = {};
+      state.secondaryRelations.clear();
+      $("contextChecks").querySelectorAll("input").forEach((el) => { el.checked = false; });
+      document.querySelectorAll("[data-img-kw]").forEach((el) => { el.checked = false; });
+      if ($("captureRegionSelect")) $("captureRegionSelect").value = "";
+      if ($("captureModalitySelect")) $("captureModalitySelect").value = "";
+      ["valCEA", "valCA199", "valAFP", "valPIVKA", "valCA153", "valCA125", "valHE4", "valSCC", "valPSA", "valCYFRA", "valNSE", "valCalc", "valB2MG", "valLDH", "valHCG", "valMeta", "valHb", "valAST", "imagingText", "ocrRecognizedText", "symptomFilter"].forEach((id) => { $(id).value = ""; });
+      $("imagePreviewWrap").style.display = "none"; $("ocrProgressBanner").style.display = "none"; $("cropPreviewCanvas").style.display = "none"; $("cropPreviewLabel").style.display = "none"; ["quickCEA","quickAFP","quickCA199","quickPSA"].forEach(id => { $(id).value = ""; });
+      state.candidates = [];
+      state.selectedCandidateId = null;
+      state.emergencyActive = false;
+      state.oncoEscalationActive = false;
+      $("statusBanner").innerHTML = "";
+      $("topOncoEngineWrap").innerHTML = "";
+      $("candidateList").innerHTML = `<span class="muted">초기화되었습니다.</span>`;
+      $("detailPanel").innerHTML = `<span class="muted">후보를 선택하면 상세 정보가 표시됩니다.</span>`;
+      $("oncologyRoadmap").innerHTML = "";
+      $("summaryOutput").textContent = "최종 분석 실행 후 상담용 구조화 요약이 이곳에 표시됩니다.";
+      renderSymptomPools();
+      renderMarkerTable(new Set(), new Set());
+    });
+
+    // 분석 보조 자료 수치 입력 & 2차 관계 자료 체크 시 즉시 재연산 (포커스 유지)
+    $("topOncoEngineWrap").addEventListener("input", (e) => {
+      const auxKey = e.target.getAttribute("data-aux-key");
+      if (!auxKey) return;
+      const v = e.target.value;
+      state.auxValues[auxKey] = (v === "" ? null : Number(v));
+      runAnalysis();
+      const restored = $("topOncoEngineWrap").querySelector(`[data-aux-key="${auxKey}"]`);
+      if (restored) {
+        restored.focus();
+        restored.setSelectionRange(restored.value.length, restored.value.length);
+      }
+    });
+
+    $("topOncoEngineWrap").addEventListener("change", (e) => {
+      const relKey = e.target.getAttribute("data-rel-key");
+      if (!relKey) return;
+      if (e.target.checked) state.secondaryRelations.add(relKey);
+      else state.secondaryRelations.delete(relKey);
+      runAnalysis();
+    });
+
+    $("mobileCameraInput").addEventListener("change", (e) => handleImageUpload(e.target.files[0]));
+    $("fileInput").addEventListener("change", (e) => handleImageUpload(e.target.files[0]));
+    $("btnOpenWebcam").addEventListener("click", openWebcam);
+    $("btnCloseWebcam").addEventListener("click", closeWebcam);
+    $("btnCaptureFrame").addEventListener("click", captureWebcamFrame);
+
+    $("btnSimSampleScan").addEventListener("click", () => {
+      $("imagePreviewWrap").style.display = "flex";
+      $("previewImg").removeAttribute("src");
+      $("imageMetaInfo").textContent = "샘플 판독지 텍스트 인식 시뮬레이션 (로컬 처리)";
+      $("ocrRecognizedText").value = "복부 CT 판독: 간 우엽 불규칙 경계 결절 및 종괴 의심 / 혈액검사: AFP 32 ng/mL, CEA 9.4 ng/mL";
+    });
+
+        $("btnReRunOcr").addEventListener("click", () => {
+      if (state.lastImageDataUrl) runLocalOcrAndAutoFill(state.lastImageDataUrl);
+    });
+
+        $("ocrRecognizedText").addEventListener("input", () => {
+      const resObj = applyParsedTextToFields($("ocrRecognizedText").value);
+      if (resObj.count > 0) {
+        const banner = $("ocrProgressBanner");
+        banner.style.display = "block";
+        banner.style.background = "#ecfdf5";
+        banner.style.borderColor = "#6ee7b7";
+        banner.style.color = "#065f46";
+        banner.textContent = `실시간 반영됨 (${resObj.summaryText})`;
+        runAnalysis();
+      }
+    });
+
+    [
+      ["quickCEA", "valCEA"],
+      ["quickAFP", "valAFP"],
+      ["quickCA199", "valCA199"],
+      ["quickPSA", "valPSA"]
+    ].forEach(([qId, targetId]) => {
+      $(qId).addEventListener("input", (e) => {
+        $(targetId).value = e.target.value;
+        runAnalysis();
+      });
+    });
+
+    $("btnApplyOcr").addEventListener("click", () => {
+      ["valCEA", "valAFP", "valCA199", "valPSA"].forEach(id => { $(id).value = ""; });
+      const resObj = applyParsedTextToFields($("ocrRecognizedText").value);
+      const banner = $("ocrProgressBanner");
+      banner.style.display = "block";
+      if (resObj.count > 0) {
+        banner.style.background = "#ecfdf5";
+        banner.style.borderColor = "#6ee7b7";
+        banner.style.color = "#065f46";
+        banner.textContent = `반영 완료 (${resObj.summaryText}): 아래 입력란에 숫자가 입력되었습니다.`;
+        runAnalysis();
+      } else {
+        banner.style.background = "#fffbeb";
+        banner.style.borderColor = "#fcd34d";
+        banner.style.color = "#92400e";
+        banner.textContent = "추출할 지표 숫자가 없습니다. 'CEA 2, AFP 5' 형식으로 입력 후 다시 눌러주세요.";
+      }
+    });
+
+        const allNumericIds = [
+      "valCEA", "valCA199", "valAFP", "valPIVKA", "valCA153", "valCA125",
+      "valHE4", "valSCC", "valPSA", "valCYFRA", "valNSE", "valCalc",
+      "valB2MG", "valLDH", "valHCG", "valMeta", "valHb", "valAST"
+    ];
+    allNumericIds.forEach((id) => {
+      $(id).addEventListener("input", () => {
+        // 수치 입력 자체는 폼 값만 갱신하고, [최종 분석 실행] 버튼을 누를 때 반영
+      });
+    });
+
+        $("guideFramePreset")?.addEventListener("change", () => {
+      updateGuidePreview();
+      if (state.lastImageDataUrl) runLocalOcrAndAutoFill(state.lastImageDataUrl);
+    });
+    $("guideFrameY")?.addEventListener("change", () => {
+      updateGuidePreview();
+      if (state.lastImageDataUrl) runLocalOcrAndAutoFill(state.lastImageDataUrl);
+    });
+
+        $("captureRegionSelect")?.addEventListener("change", syncImagingTagsToText);
+    $("captureModalitySelect")?.addEventListener("change", syncImagingTagsToText);
+    $("imagingKeywordChips")?.addEventListener("change", syncImagingTagsToText);
+
+    $("btnAnalyze").addEventListener("click", runAnalysis);
+
+    $("candidateList").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-cand]");
+      if (!card) return;
+      state.selectedCandidateId = card.getAttribute("data-cand");
+      renderCandidates();
+      renderDetailAndRoadmap();
+      const sel = state.candidates.find((c) => c.id === state.selectedCandidateId);
+      const primarySet = new Set();
+      state.candidates.forEach((c) => c.markerKeys.forEach((k) => primarySet.add(k)));
+      renderMarkerTable(primarySet, new Set(sel ? sel.markerKeys : []));
+      buildAndRenderSummary();
+    });
+
+    $("btnCopySummary").addEventListener("click", async () => {
+      if (!state.lastSummary) return;
+      try {
+        await navigator.clipboard.writeText(state.lastSummary);
+        alert("상담용 구조화 요약이 클립보드에 복사되었습니다.");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = state.lastSummary;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        alert("상담용 구조화 요약이 복사되었습니다.");
+      }
+    });
+  }
+
+  initUI();
+})();
+</script>
+</body>
+</html>
